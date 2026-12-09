@@ -1,0 +1,20 @@
+# Proxy local de Zitadel : http://localhost:8081
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	# La page d'accueil renvoie vers l'écran de connexion.
+	@racine path /
+	rewrite @racine /ui/v2/login/
+
+	handle /ui/v2/login* {
+		reverse_proxy zitadel-login:3000
+	}
+
+	# Tout le reste (API, console d'administration, OIDC) va à Zitadel, en HTTP/2 non chiffré.
+	handle {
+		reverse_proxy h2c://zitadel-api:8080
+	}
+}
