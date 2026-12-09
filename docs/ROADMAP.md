@@ -1,6 +1,6 @@
 # Feuille de route de Tuttiplan
 
-> **Statut : proposition à valider.** Le projet n'a pas d'échéance. Chaque jalon est **livrable
+> **Statut : validé le 09/12/2026.** Le projet n'a pas d'échéance. Chaque jalon est **livrable
 > et testable seul**. Avant chaque jalon, le plan détaillé est présenté et validé. Après chaque
 > jalon, un bilan dit ce qui a été fait, comment le tester et ce qui reste.
 
@@ -133,7 +133,7 @@ Chaque fonctionnalité est développée sur une branche `feat/…` ou `fix/…`,
 
 **Objectif :** tous ses agendas au même endroit.
 
-- **Android** : lecture et écriture des agendas du téléphone (Google et autres comptes), selon la décision prise dans ARCHITECTURE §4.
+- **Android** : lecture et écriture des agendas du téléphone (Google et autres comptes), par l'agenda système d'Android (ARCHITECTURE §4).
 - **Web** : connexion Google dans le navigateur, affichage et modification.
 - Import et export ICS.
 - Chaque source demande l'accord explicite de l'utilisateur, qui peut le retirer à tout moment.

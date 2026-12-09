@@ -1,7 +1,6 @@
 # Architecture de Tuttiplan
 
-> **Statut : proposition à valider.** Les points marqués **[À VALIDER]** demandent une décision
-> avant le début du code.
+> **Statut : validé le 09/12/2026.** Les décisions ouvertes sont tranchées au §11.
 
 ## 1. Vue d'ensemble
 
@@ -82,7 +81,7 @@ Il n'existe donc qu'**une seule implémentation** des règles de récurrence : p
 | Base serveur | PostgreSQL | Fiable, bien outillé pour les sauvegardes |
 | Récurrences, ICS | lib-recur, ical4j | Bibliothèques libres et éprouvées (norme RFC 5545) |
 | Fuseaux horaires | java.time + base IANA | Gère les changements d'heure |
-| Web | TypeScript + **SvelteKit** **[À VALIDER : SvelteKit ou React]** | SvelteKit : moins de code et plus simple à apprendre. React : plus répandu, plus de bibliothèques |
+| Web | TypeScript + **SvelteKit** | Moins de code que React, plus simple à apprendre et à relire, très bonnes performances |
 | Comptes | Zitadel (OIDC) | Toutes les méthodes de connexion sans les coder soi-même |
 | Push | ntfy (libre) / Firebase (Play) | Choix fait selon la variante de l'app |
 | Mail | SMTP (Brevo en production, Mailpit en dev) | Pas de serveur mail maison, qui finirait en spam |
@@ -101,7 +100,7 @@ Chaque agenda est lié à un **fournisseur**, qui sait lister, créer, modifier 
 | `ICS_ABONNEMENT` | URL externe, en lecture seule | Le serveur, périodiquement | Plus tard |
 | `OUTLOOK`, `CALDAV` | Microsoft 365, serveurs CalDAV | À définir | Plus tard |
 
-### Comment accéder à Google sur Android ? **[À VALIDER]**
+### Comment accéder à Google sur Android ? (décidé : option a)
 
 - **(a) Par l'agenda système d'Android** (recommandé). Le téléphone synchronise déjà Google Agenda tout seul. L'app lit et écrit dans cet agenda avec les permissions Android « Agenda ».
   - Fonctionne **hors ligne** et ne demande **aucune autorisation Google** ni vérification de l'app par Google côté Android.
@@ -264,7 +263,7 @@ Des règles dans `core`, calculées **sur l'appareil**, à partir des agendas af
 |---|---|
 | Semaine surchargée | Plus de N heures d'événements, ou moins de M soirées libres |
 | Récupération sportive | Deux séances de sport à moins de X heures d'écart |
-| Trajet serré | Écart entre deux événements à des lieux différents inférieur à une marge (par défaut 30 min) **[À VALIDER : calcul réel des trajets avec une API de cartes, ce qui enverrait les lieux à un service tiers]** |
+| Trajet serré | Écart entre deux événements à des lieux différents inférieur à une marge (30 min par défaut, réglable). Plus tard, en option : un vrai calcul de trajet par un service de cartes **auto-hébergé** (OpenStreetMap), pour qu'aucun lieu ne parte chez un tiers |
 | Créneaux libres | Proposer des créneaux pour une activité donnée (durée, jours, heures préférées) |
 | Conflit | Deux événements qui se chevauchent |
 
@@ -291,8 +290,8 @@ Des règles dans `core`, calculées **sur l'appareil**, à partir des agendas af
   - navigation complète au clavier sur le web.
 - **Tests** : `core` est couvert par des tests unitaires (récurrences, changements d'heure, détection, conseils, conflits). Le serveur a des tests d'API sur une vraie PostgreSQL. L'interface a des tests de navigation essentiels.
 
-## 11. Décisions à valider
+## 11. Décisions prises (09/12/2026)
 
-1. Accès à Google sur Android : agenda système (recommandé) ou API Google (§4).
-2. Framework web : SvelteKit (recommandé) ou React (§3).
-3. Conseils « trajet serré » : simple marge sans service tiers (recommandé), ou API de cartes (§8).
+1. Google sur Android : **par l'agenda système d'Android** (§4).
+2. Framework web : **SvelteKit** (§3).
+3. Conseil « trajet serré » : **simple marge réglable**, sans service tiers. Calcul de trajet auto-hébergé envisagé plus tard (§8).

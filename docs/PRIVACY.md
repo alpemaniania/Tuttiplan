@@ -1,6 +1,6 @@
 # Vie privée et données personnelles
 
-> **Statut : proposition à valider.** Ce document décrit les règles que le code de Tuttiplan
+> **Statut : validé le 09/12/2026.** Ce document décrit les règles que le code de Tuttiplan
 > doit respecter. Une version destinée au public sera publiée avant l'ouverture (jalon 9), avec
 > l'identité du responsable de traitement et une adresse de contact.
 

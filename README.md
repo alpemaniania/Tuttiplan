@@ -6,8 +6,8 @@
 répétitions, sport, rendez-vous) et qui permet de tenir des **plannings partagés** avec
 d'autres personnes, par exemple un groupe de musique.
 
-**État du projet : conception.** Aucune version utilisable n'existe encore. Les documents de
-conception ci-dessous sont en cours de validation.
+**État du projet : conception terminée, développement à venir.** Aucune version utilisable
+n'existe encore.
 
 ## Fonctionnalités prévues
 

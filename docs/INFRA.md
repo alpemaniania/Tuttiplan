@@ -1,6 +1,6 @@
 # Infrastructure de test (staging)
 
-> **Statut : proposition à valider.** Rien n'est créé sur Proxmox avant la validation de ce
+> **Statut : validé le 09/12/2026.** Rien n'est créé sur Proxmox avant la validation de ce
 > document et, ensuite, de **chaque `terraform plan`**. Aucun `destroy` sans confirmation explicite.
 >
 > Les adresses du réseau de l'hébergeur (IP d'entrée, passerelle, DNS, adresse de Proxmox) ne
