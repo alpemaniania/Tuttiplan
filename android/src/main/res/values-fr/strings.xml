@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accueil_titre">Bonjour %1$s</string>
+    <string name="accueil_sous_titre">Ton planning arrive bientôt.</string>
+</resources>

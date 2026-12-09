@@ -1,0 +1,56 @@
+# Intégration continue : à chaque push et chaque pull request, compile et teste tout le projet.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Droits minimaux : la CI ne fait que lire le dépôt.
+permissions:
+  contents: read
+
+# Une nouvelle poussée sur la même branche annule l'exécution précédente devenue inutile.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kotlin:
+    name: Kotlin (core, serveur, Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Cache Gradle + vérification que le wrapper (gradle-wrapper.jar) est authentique.
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Tests de core et du serveur
+        run: ./gradlew :core:test :server:test
+
+      - name: Compilation Android (variantes foss et play) et analyse lint
+        run: ./gradlew :android:assembleFossDebug :android:assemblePlayDebug :android:lintFossDebug
+
+      - name: Publier les APK de test
+        uses: actions/upload-artifact@v7
+        with:
+          name: apk-debug
+          path: android/build/outputs/apk/**/*.apk
+          retention-days: 14
+
+      - name: Publier les rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          retention-days: 7

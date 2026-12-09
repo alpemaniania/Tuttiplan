@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes en anglais : langue par défaut, utilisée quand la langue du téléphone n'est pas traduite. -->
+<resources>
+    <string name="app_name" translatable="false">Tuttiplan</string>
+    <string name="accueil_titre">Hello %1$s</string>
+    <string name="accueil_sous_titre">Your planning is coming soon.</string>
+</resources>
