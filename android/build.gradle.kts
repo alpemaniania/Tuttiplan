@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.mit3l.tuttiplan"
-    compileSdk = 36
+    // API utilisée pour compiler : exigée par les bibliothèques Compose récentes.
+    // targetSdk (comportement de l’app sur le téléphone) reste à 36 pour l’instant.
+    compileSdk = 37
 
     defaultConfig {
         // Identifiant DÉFINITIF de l'app (impossible à changer après publication sur le Play Store).
