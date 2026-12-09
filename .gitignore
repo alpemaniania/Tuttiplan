@@ -1,0 +1,67 @@
+# ===== Secrets : ne JAMAIS versionner =====
+.env
+.env.*
+!.env.example
+*.tfvars
+!*.tfvars.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+!*.pub
+vault-pass*
+.vault-pass*
+google-services.json
+local.properties
+secrets/
+
+# ===== Terraform : le state contient des informations sensibles =====
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl.bak
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfplan
+tfplan*
+
+# ===== Ansible =====
+*.retry
+infra/ansible/inventaires/*/hosts.local.yml
+
+# ===== Kotlin / Gradle / Android =====
+.gradle/
+build/
+.kotlin/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+.externalNativeBuild/
+.cxx/
+
+# ===== Node / TypeScript (web) =====
+node_modules/
+.svelte-kit/
+dist/
+coverage/
+*.log
+npm-debug.log*
+
+# ===== Éditeurs et systèmes =====
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
