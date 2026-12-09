@@ -1,0 +1,59 @@
+// android : application Tuttiplan. Le plugin Android 9 intègre Kotlin : pas de plugin Kotlin à part.
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+
+android {
+    namespace = "com.mit3l.tuttiplan"
+    compileSdk = 36
+
+    defaultConfig {
+        // Identifiant DÉFINITIF de l'app (impossible à changer après publication sur le Play Store).
+        applicationId = "com.mit3l.tuttiplan"
+        minSdk = 26 // Android 8.0 : couvre la quasi-totalité des téléphones en service
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.0.1"
+    }
+
+    // Deux variantes de distribution (voir ARCHITECTURE.md) :
+    //  - foss : 100 % libre (GitHub, F-Droid), notifications via ntfy
+    //  - play : Play Store, notifications via Firebase
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("foss") {
+            dimension = "distribution"
+        }
+        create("play") {
+            dimension = "distribution"
+        }
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    androidResources {
+        // Permet de choisir la langue de l'app dans les réglages d'Android 13+, indépendamment du téléphone.
+        generateLocaleConfig = true
+    }
+}
+
+dependencies {
+    implementation(project(":core"))
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.material3)
+    debugImplementation(libs.compose.ui.tooling)
+}
