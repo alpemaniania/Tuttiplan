@@ -4,22 +4,26 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mit3l.tuttiplan.Conteneur
+import com.mit3l.tuttiplan.core.affichage.Agencement
 import com.mit3l.tuttiplan.core.affichage.Plage
 import com.mit3l.tuttiplan.core.affichage.Vue
 import com.mit3l.tuttiplan.core.affichage.Vues
 import com.mit3l.tuttiplan.core.recurrence.Occurrence
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.UUID
 
 /** Ce que l'écran agenda affiche. */
 data class EtatAgenda(
@@ -28,11 +32,18 @@ data class EtatAgenda(
     /** Fuseau de l'appareil utilisé pour le calcul (et donc pour l'affichage). */
     val fuseau: ZoneId,
     val occurrences: List<Occurrence> = emptyList(),
+    /** Occurrences de chaque jour de la plage (un événement sur plusieurs jours est sur chacun). */
+    val parJour: Map<LocalDate, List<Occurrence>> = emptyMap(),
+    /** Couleur `#RRGGBB` de chaque agenda. */
+    val couleurs: Map<UUID, String> = emptyMap(),
     val chargement: Boolean = true,
     /** La limite de sécurité du calcul des répétitions a été atteinte. */
     val tronque: Boolean = false,
     val erreur: Boolean = false,
-)
+) {
+    /** La liste peut encore s'allonger (« voir plus loin »). */
+    val peutVoirPlusLoin: Boolean get() = plage.vue == Vue.LISTE && plage.jours.size < Vues.JOURS_LISTE_MAX
+}
 
 /**
  * État de l'écran agenda : vue choisie, date affichée, occurrences de la période.
@@ -40,35 +51,55 @@ data class EtatAgenda(
  */
 class AgendaViewModel(private val conteneur: Conteneur) : ViewModel() {
 
-    private data class Selection(val vue: Vue, val date: LocalDate)
+    private data class Selection(val vue: Vue, val date: LocalDate, val joursListe: Long = Vues.JOURS_LISTE)
 
     private fun aujourdhui(): LocalDate = LocalDate.now(conteneur.horloge.withZone(conteneur.fuseau()))
 
     /** L'app s'ouvre sur la semaine en cours. */
     private val selection = MutableStateFlow(Selection(Vue.SEMAINE, aujourdhui()))
 
-    private fun plage(s: Selection) = Vues.plage(s.vue, s.date, conteneur.debutSemaine())
+    private fun plage(s: Selection) = Vues.plage(s.vue, s.date, conteneur.debutSemaine(), s.joursListe)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val etat: StateFlow<EtatAgenda> = selection
         .flatMapLatest { s ->
             val plage = plage(s)
             val fuseau = conteneur.fuseau()
-            conteneur.depot.occurrences(plage.periode(fuseau), fuseau)
-                .map { EtatAgenda(plage, aujourdhui(), fuseau, it.occurrences, chargement = false, tronque = it.tronque) }
+            combine(conteneur.depot.occurrences(plage.periode(fuseau), fuseau), conteneur.depot.calendriers()) { resultat, calendriers ->
+                EtatAgenda(
+                    plage = plage,
+                    aujourdhui = aujourdhui(),
+                    fuseau = fuseau,
+                    occurrences = resultat.occurrences,
+                    parJour = Agencement.parJour(resultat.occurrences, plage.jours, fuseau),
+                    couleurs = calendriers.associate { it.id to it.couleur },
+                    chargement = false,
+                    tronque = resultat.tronque,
+                )
+            }
                 .onStart { emit(EtatAgenda(plage, aujourdhui(), fuseau)) }
                 .catch { e ->
                     Log.e("AgendaViewModel", "Lecture de l'agenda impossible", e)
                     emit(EtatAgenda(plage, aujourdhui(), fuseau, chargement = false, erreur = true))
                 }
+                // Répartition par jour calculée hors du fil d'affichage.
+                .flowOn(Dispatchers.Default)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EtatAgenda(plage(selection.value), aujourdhui(), conteneur.fuseau()))
 
-    fun choisirVue(vue: Vue) = selection.update { it.copy(vue = vue) }
+    fun choisirVue(vue: Vue) = selection.update { it.copy(vue = vue, joursListe = Vues.JOURS_LISTE) }
 
     fun suivant() = selection.update { it.copy(date = Vues.deplacer(it.vue, it.date, 1)) }
 
     fun precedent() = selection.update { it.copy(date = Vues.deplacer(it.vue, it.date, -1)) }
 
     fun revenirAujourdhui() = selection.update { it.copy(date = aujourdhui()) }
+
+    /** Depuis le mois : ouvre la vue jour sur [date]. */
+    fun ouvrirJour(date: LocalDate) = selection.update { Selection(Vue.JOUR, date) }
+
+    /** Vue liste : ajoute les jours suivants. */
+    fun voirPlusLoin() = selection.update {
+        it.copy(joursListe = (it.joursListe + Vues.JOURS_LISTE).coerceAtMost(Vues.JOURS_LISTE_MAX))
+    }
 }

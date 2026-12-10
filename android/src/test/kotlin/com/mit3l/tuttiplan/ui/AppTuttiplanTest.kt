@@ -2,11 +2,13 @@ package com.mit3l.tuttiplan.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
@@ -21,6 +23,7 @@ import com.mit3l.tuttiplan.ui.agenda.TAG_LISTE
 import com.mit3l.tuttiplan.ui.agenda.TAG_TITRE
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -58,6 +61,10 @@ abstract class AppTestBase {
                     evt("Dentiste", "2027-03-10T09:00", "2027-03-10T09:30"),
                     evt("Répétition", "2027-03-02T19:00", "2027-03-02T21:00", rrule = "FREQ=WEEKLY;BYDAY=TU"),
                     evt("Concert", "2027-03-20T20:30", "2027-03-20T23:00"),
+                    Evenement(
+                        id = UUID.randomUUID(), calendrierId = perso.id, uid = "vacances@test", titre = "Vacances",
+                        debut = Moment.jour("2027-04-19"), fin = Moment.jour("2027-04-22"),
+                    ),
                 ),
             )
         }
@@ -108,15 +115,46 @@ class AppTuttiplanTest : AppTestBase() {
         attendre("Dentiste")
     }
 
-    @Test
-    fun `changer de vue - le mois montre tout mars`() {
-        attendre("Dentiste")
+    private fun choisirVue(nom: String) {
         compose.onNodeWithContentDescription("Change view").performClick()
-        compose.onNodeWithText("Month").performClick()
+        compose.onNodeWithText(nom).performClick()
+    }
+
+    @Test
+    fun `vue mois - une case par jour, annoncee avec ses evenements, qui ouvre le jour`() {
+        attendre("Dentiste")
+        choisirVue("Month")
         compose.waitUntil(5_000) { titre().contains("March 2027") }
-        // La liste du mois dépasse l'écran : on fait défiler jusqu'au concert du 20 mars.
-        compose.onNodeWithTag(TAG_LISTE).performScrollToNode(hasText("Concert"))
-        compose.onNodeWithText("Concert").assertIsDisplayed()
+        // Chaque case est un bouton décrit pour TalkBack : date + événements.
+        val concert = hasContentDescription("Concert", substring = true)
+        compose.waitUntilAtLeastOneExists(concert, 5_000)
+        compose.onNode(hasContentDescription("Today, Wednesday, March 10", substring = true)).assertIsDisplayed()
+        compose.onNode(hasContentDescription("Thursday, March 11: no events")).assertIsDisplayed()
+        // 5 répétitions du mardi dans la grille (2, 9, 16, 23, 30 mars).
+        assertEquals(5, compose.onAllNodes(hasContentDescription("Répétition", substring = true)).fetchSemanticsNodes().size)
+
+        compose.onNode(concert).performClick()
+        compose.waitUntil(5_000) { titre().contains("20") }
+        attendre("Concert")
+    }
+
+    @Test
+    fun `vue liste - jours avec evenements, puis voir plus loin`() {
+        attendre("Dentiste")
+        choisirVue("List")
+        compose.waitUntil(5_000) { titre().startsWith("From") }
+        attendre("Today, Wednesday, March 10")
+        assertTrue(compose.onAllNodes(hasText("Vacances")).fetchSemanticsNodes().isEmpty())
+
+        val plusLoin = hasText("Show the next 30 days")
+        compose.onNodeWithTag(TAG_LISTE).performScrollToNode(plusLoin)
+        compose.onNode(plusLoin).performClick()
+        // Les jours suivants sont lus en arrière-plan : on réessaie de défiler jusqu'aux vacances
+        // (du 19 au 21 avril) tant qu'elles ne sont pas chargées.
+        compose.waitUntil(5_000) {
+            runCatching { compose.onNodeWithTag(TAG_LISTE).performScrollToNode(hasText("Vacances")) }.isSuccess
+        }
+        compose.onAllNodes(hasText("Vacances")).onFirst().assertIsDisplayed()
     }
 
     @Test
@@ -150,6 +188,6 @@ class AppTuttiplanFrancaisTest : AppTestBase() {
         compose.onNodeWithText("Aujourd'hui").assertIsDisplayed()
         compose.onNodeWithContentDescription("Nouvel événement").assertIsDisplayed()
         assertTrue("titre : ${titre()}", titre().contains("mars"))
-        compose.onNodeWithText("mercredi 10 mars").assertIsDisplayed()
+        compose.onNodeWithText("Aujourd'hui, mercredi 10 mars").assertIsDisplayed()
     }
 }
