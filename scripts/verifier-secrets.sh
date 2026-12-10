@@ -26,6 +26,10 @@ case "${1:-}" in
 esac
 
 # MSYS_NO_PATHCONV : évite que Git Bash (Windows) transforme /depot en chemin Windows.
+# GIT_CONFIG_* : autorise Git (dans le conteneur) à lire un dépôt appartenant à un autre
+# utilisateur, sinon il refuse (« dubious ownership »), notamment dans la CI sous Linux.
 # shellcheck disable=SC2086
-MSYS_NO_PATHCONV=1 docker run --rm -v "$RACINE:/depot" -w /depot "$GITLEAKS_IMAGE" \
+MSYS_NO_PATHCONV=1 docker run --rm -v "$RACINE:/depot" -w /depot \
+	-e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/depot \
+	"$GITLEAKS_IMAGE" \
 	$MODE --config /depot/.gitleaks.toml --redact --no-banner --verbose /depot
