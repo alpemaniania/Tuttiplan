@@ -1,0 +1,26 @@
+name: Proposer une idée / Suggest an idea
+description: Une fonctionnalité ou une amélioration.
+labels: ["idée"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Quel besoin ?
+      description: Le problème que tu rencontres aujourd'hui, avec un exemple concret.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Ce que tu proposes
+    validations:
+      required: true
+  - type: textarea
+    id: vie-privee
+    attributes:
+      label: Données concernées
+      description: Cette idée demande-t-elle de collecter ou partager des données (contacts, position, notifications…) ?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Autres solutions envisagées

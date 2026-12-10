@@ -1,0 +1,22 @@
+# Configuration de gitleaks (détection de secrets), utilisée en local et dans la CI.
+# Règles par défaut de gitleaks + règles propres au projet.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "proxmox-jeton-api"
+description = "Jeton d'API Proxmox (utilisateur@realm!nom=uuid)"
+regex = '''[A-Za-z0-9._-]+@[A-Za-z0-9.-]+![A-Za-z0-9._-]+[=:]\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'''
+keywords = ["@"]
+
+[[rules]]
+id = "zitadel-masterkey"
+description = "Clé maîtresse Zitadel renseignée en clair"
+regex = '''ZITADEL_MASTERKEY\s*[=:]\s*["']?([A-Za-z0-9]{32})["']?'''
+secretGroup = 1
+keywords = ["zitadel_masterkey"]
+
+[allowlist]
+description = "Modèles de configuration : uniquement des valeurs « a-remplir »"
+paths = ['''(^|/)\.env\.example$''', '''\.tfvars\.example$''']
