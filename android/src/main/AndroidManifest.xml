@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Aucune permission pour l'instant : chacune sera ajoutée avec la fonctionnalité qui en a besoin. -->
+    <!--
+      Sauvegarde : aucune copie dans le cloud de Google (docs/PRIVACY.md).
+      Android 8 à 11 : allowBackup="false" coupe tout. Android 12+ : règles détaillées dans
+      res/xml/regles_extraction.xml (transfert direct vers un nouveau téléphone autorisé).
+    -->
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/regles_extraction"
+        tools:ignore="DataExtractionRules"
+        tools:targetApi="31"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Tuttiplan">

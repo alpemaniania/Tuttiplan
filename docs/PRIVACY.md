@@ -60,6 +60,7 @@
 - **Connexion** : gérée par Zitadel. Tuttiplan ne voit jamais ton mot de passe. Passkeys et double authentification disponibles.
 - **Liens d'invitation et d'abonnement** : longs, aléatoires et révocables. Le serveur n'en garde qu'une empreinte, pas le lien lui-même.
 - **Sauvegardes** : conservées au plus 2 mois, puis détruites.
+- **Sur ton téléphone** : l'agenda est dans une base privée à l'app. Il n'est **jamais** copié dans la sauvegarde cloud de Google. Il peut seulement être transféré directement vers ton nouveau téléphone (câble ou Wi-Fi, Android 12 et plus).
 - **Accès administrateur** : par clé SSH, à travers deux pare-feu. Toute opération est journalisée.
 
 ## 6. Tes droits

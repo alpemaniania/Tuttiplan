@@ -1,0 +1,275 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "0cb717ddcc95cbc1fd6778405093d9d6",
+    "entities": [
+      {
+        "tableName": "calendrier",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `proprietaireId` TEXT NOT NULL, `fournisseur` TEXT NOT NULL, `nom` TEXT NOT NULL, `couleur` TEXT NOT NULL, `fuseauParDefaut` TEXT NOT NULL, `type` TEXT NOT NULL, `idExterne` TEXT, `relanceDelais` TEXT NOT NULL, `relanceDateLimite` INTEGER, `curseurSynchro` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "proprietaireId",
+            "columnName": "proprietaireId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fournisseur",
+            "columnName": "fournisseur",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nom",
+            "columnName": "nom",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "couleur",
+            "columnName": "couleur",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fuseauParDefaut",
+            "columnName": "fuseauParDefaut",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "idExterne",
+            "columnName": "idExterne",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "relanceDelais",
+            "columnName": "relanceDelais",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "relanceDateLimite",
+            "columnName": "relanceDateLimite",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "curseurSynchro",
+            "columnName": "curseurSynchro",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "evenement",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `calendrierId` TEXT NOT NULL, `uid` TEXT NOT NULL, `titre` TEXT NOT NULL, `debut` TEXT NOT NULL, `fin` TEXT NOT NULL, `debutUtc` INTEGER NOT NULL, `finUtc` INTEGER NOT NULL, `description` TEXT, `lieu` TEXT, `statut` TEXT NOT NULL, `rrule` TEXT, `exdates` TEXT, `rdates` TEXT, `recurrenceId` TEXT, `categorie` TEXT, `rappels` TEXT NOT NULL, `origine` TEXT NOT NULL, `version` INTEGER NOT NULL, `supprime` INTEGER NOT NULL, `modifieLe` INTEGER NOT NULL, `modifiePar` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`calendrierId`) REFERENCES `calendrier`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "calendrierId",
+            "columnName": "calendrierId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uid",
+            "columnName": "uid",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "titre",
+            "columnName": "titre",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "debut",
+            "columnName": "debut",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fin",
+            "columnName": "fin",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "debutUtc",
+            "columnName": "debutUtc",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "finUtc",
+            "columnName": "finUtc",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "description",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lieu",
+            "columnName": "lieu",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "statut",
+            "columnName": "statut",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rrule",
+            "columnName": "rrule",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "exdates",
+            "columnName": "exdates",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "rdates",
+            "columnName": "rdates",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "recurrenceId",
+            "columnName": "recurrenceId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "categorie",
+            "columnName": "categorie",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "rappels",
+            "columnName": "rappels",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "origine",
+            "columnName": "origine",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "version",
+            "columnName": "version",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "supprime",
+            "columnName": "supprime",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modifieLe",
+            "columnName": "modifieLe",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "modifiePar",
+            "columnName": "modifiePar",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_evenement_calendrierId",
+            "unique": false,
+            "columnNames": [
+              "calendrierId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evenement_calendrierId` ON `${TABLE_NAME}` (`calendrierId`)"
+          },
+          {
+            "name": "index_evenement_uid",
+            "unique": false,
+            "columnNames": [
+              "uid"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evenement_uid` ON `${TABLE_NAME}` (`uid`)"
+          },
+          {
+            "name": "index_evenement_debutUtc",
+            "unique": false,
+            "columnNames": [
+              "debutUtc"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evenement_debutUtc` ON `${TABLE_NAME}` (`debutUtc`)"
+          },
+          {
+            "name": "index_evenement_finUtc",
+            "unique": false,
+            "columnNames": [
+              "finUtc"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_evenement_finUtc` ON `${TABLE_NAME}` (`finUtc`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "calendrier",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "calendrierId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0cb717ddcc95cbc1fd6778405093d9d6')"
+    ]
+  }
+}

@@ -11,6 +11,12 @@ core-ktx = "1.19.1"
 lifecycle = "2.11.1"
 kover = "0.9.11"
 ical4j = "4.5.0"
+ksp = "2.3.15"
+room3 = "3.0.3"
+coroutines = "1.11.0"
+robolectric = "4.18.1"
+androidx-test-core = "1.7.0"
+junit4 = "4.13.2"
 
 [libraries]
 # Tests
@@ -37,8 +43,21 @@ compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 
+# Android : base de données locale (Room 3, uniquement en Kotlin et coroutines)
+room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
+room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room3" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+
+# Android : tests sur l'ordinateur (Robolectric simule Android, sans émulateur)
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test-core" }
+junit4 = { module = "junit:junit", version.ref = "junit4" }
+
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+room3 = { id = "androidx.room3", version.ref = "room3" }
