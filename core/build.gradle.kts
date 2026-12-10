@@ -2,6 +2,7 @@
 // détection, conseils). Pur Kotlin JVM : aucune dépendance à Android ni au serveur.
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -16,4 +17,16 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+// Couverture de code : part des lignes de core exécutées par les tests.
+// `./gradlew :core:koverHtmlReport` -> core/build/reports/kover/html/index.html
+kover {
+    reports {
+        verify {
+            rule("Couverture minimale de core") {
+                minBound(80)
+            }
+        }
+    }
 }

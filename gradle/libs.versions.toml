@@ -9,6 +9,7 @@ compose-bom = "2026.12.00"
 activity-compose = "1.13.0"
 core-ktx = "1.19.1"
 lifecycle = "2.11.1"
+kover = "0.9.11"
 
 [libraries]
 # Tests
@@ -36,3 +37,4 @@ compose-material3 = { module = "androidx.compose.material3:material3" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

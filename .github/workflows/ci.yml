@@ -33,8 +33,16 @@ jobs:
       # Cache Gradle + vérification que le wrapper (gradle-wrapper.jar) est authentique.
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Tests de core et du serveur
-        run: ./gradlew :core:test :server:test
+      - name: Tests de core et du serveur, couverture de core (80 % minimum)
+        run: ./gradlew :core:test :server:test :core:koverVerify :core:koverHtmlReport :core:koverLog
+
+      - name: Publier le rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: couverture-core
+          path: core/build/reports/kover/html/
+          retention-days: 14
 
       - name: Compilation Android (variantes foss et play) et analyse lint
         run: ./gradlew :android:assembleFossDebug :android:assemblePlayDebug :android:lintFossDebug
