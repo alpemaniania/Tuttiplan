@@ -79,7 +79,7 @@ Il n'existe donc qu'**une seule implémentation** des règles de récurrence : p
 | Serveur | Ktor | Léger, en Kotlin |
 | Accès base serveur | Exposed + Flyway | Requêtes en Kotlin + migrations versionnées |
 | Base serveur | PostgreSQL | Fiable, bien outillé pour les sauvegardes |
-| Récurrences, ICS | lib-recur, ical4j | Bibliothèques libres et éprouvées (norme RFC 5545) |
+| Récurrences, ICS | ical4j (derrière un adaptateur dans `core`) | Bibliothèque libre et éprouvée (norme RFC 5545), déjà utilisée sur Android par DAVx⁵ et ICSx⁵. Le reste du code ne dépend que du modèle de `core` : la bibliothèque reste remplaçable |
 | Fuseaux horaires | java.time + base IANA | Gère les changements d'heure |
 | Web | TypeScript + **SvelteKit** | Moins de code que React, plus simple à apprendre et à relire, très bonnes performances |
 | Comptes | Zitadel (OIDC) | Toutes les méthodes de connexion sans les coder soi-même |
