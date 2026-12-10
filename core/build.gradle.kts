@@ -10,6 +10,8 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.ical4j)
+
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)

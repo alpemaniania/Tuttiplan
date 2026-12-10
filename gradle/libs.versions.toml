@@ -10,12 +10,16 @@ activity-compose = "1.13.0"
 core-ktx = "1.19.1"
 lifecycle = "2.11.1"
 kover = "0.9.11"
+ical4j = "4.5.0"
 
 [libraries]
 # Tests
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+# Agenda : récurrences RRULE et fichiers ICS (norme RFC 5545)
+ical4j = { module = "org.mnode.ical4j:ical4j", version.ref = "ical4j" }
 
 # Serveur
 ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
