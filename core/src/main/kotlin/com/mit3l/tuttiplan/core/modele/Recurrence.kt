@@ -1,5 +1,7 @@
 package com.mit3l.tuttiplan.core.modele
 
+import com.mit3l.tuttiplan.core.recurrence.ReglesIcal4j
+
 /**
  * Règle de répétition d'un événement (norme iCalendar RFC 5545, voir ARCHITECTURE §5.3).
  *
@@ -7,8 +9,7 @@ package com.mit3l.tuttiplan.core.modele
  * @property exdates occurrences supprimées (ex. pas de répétition le mardi 24 décembre).
  * @property rdates occurrences ajoutées en dehors de la règle.
  *
- * La validité complète de la règle (syntaxe RFC 5545) est vérifiée par le calcul des
- * occurrences ; ici on vérifie seulement la forme générale.
+ * Une règle invalide est refusée dès la construction ([DonneeInvalide]).
  */
 data class Recurrence(
     val rrule: String,
@@ -22,6 +23,8 @@ data class Recurrence(
         // Une répétition toutes les secondes ou minutes n'a pas de sens dans un agenda
         // et ferait calculer des millions d'occurrences au serveur.
         verifier(frequence !in FREQUENCES_REFUSEES, ErreurValidation.RRULE_FREQUENCE_TROP_ELEVEE) { rrule }
+        // Syntaxe complète (BYDAY, UNTIL, COUNT…) vérifiée par la bibliothèque iCalendar.
+        ReglesIcal4j.verifier(rrule)
     }
 
     companion object {
