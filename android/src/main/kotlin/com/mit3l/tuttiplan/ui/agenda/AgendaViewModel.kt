@@ -1,0 +1,74 @@
+package com.mit3l.tuttiplan.ui.agenda
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.mit3l.tuttiplan.Conteneur
+import com.mit3l.tuttiplan.core.affichage.Plage
+import com.mit3l.tuttiplan.core.affichage.Vue
+import com.mit3l.tuttiplan.core.affichage.Vues
+import com.mit3l.tuttiplan.core.recurrence.Occurrence
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Ce que l'écran agenda affiche. */
+data class EtatAgenda(
+    val plage: Plage,
+    val aujourdhui: LocalDate,
+    /** Fuseau de l'appareil utilisé pour le calcul (et donc pour l'affichage). */
+    val fuseau: ZoneId,
+    val occurrences: List<Occurrence> = emptyList(),
+    val chargement: Boolean = true,
+    /** La limite de sécurité du calcul des répétitions a été atteinte. */
+    val tronque: Boolean = false,
+    val erreur: Boolean = false,
+)
+
+/**
+ * État de l'écran agenda : vue choisie, date affichée, occurrences de la période.
+ * Les occurrences se mettent à jour seules quand la base change.
+ */
+class AgendaViewModel(private val conteneur: Conteneur) : ViewModel() {
+
+    private data class Selection(val vue: Vue, val date: LocalDate)
+
+    private fun aujourdhui(): LocalDate = LocalDate.now(conteneur.horloge.withZone(conteneur.fuseau()))
+
+    /** L'app s'ouvre sur la semaine en cours. */
+    private val selection = MutableStateFlow(Selection(Vue.SEMAINE, aujourdhui()))
+
+    private fun plage(s: Selection) = Vues.plage(s.vue, s.date, conteneur.debutSemaine())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val etat: StateFlow<EtatAgenda> = selection
+        .flatMapLatest { s ->
+            val plage = plage(s)
+            val fuseau = conteneur.fuseau()
+            conteneur.depot.occurrences(plage.periode(fuseau), fuseau)
+                .map { EtatAgenda(plage, aujourdhui(), fuseau, it.occurrences, chargement = false, tronque = it.tronque) }
+                .onStart { emit(EtatAgenda(plage, aujourdhui(), fuseau)) }
+                .catch { e ->
+                    Log.e("AgendaViewModel", "Lecture de l'agenda impossible", e)
+                    emit(EtatAgenda(plage, aujourdhui(), fuseau, chargement = false, erreur = true))
+                }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EtatAgenda(plage(selection.value), aujourdhui(), conteneur.fuseau()))
+
+    fun choisirVue(vue: Vue) = selection.update { it.copy(vue = vue) }
+
+    fun suivant() = selection.update { it.copy(date = Vues.deplacer(it.vue, it.date, 1)) }
+
+    fun precedent() = selection.update { it.copy(date = Vues.deplacer(it.vue, it.date, -1)) }
+
+    fun revenirAujourdhui() = selection.update { it.copy(date = aujourdhui()) }
+}

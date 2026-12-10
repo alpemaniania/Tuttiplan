@@ -1,0 +1,28 @@
+package com.mit3l.tuttiplan.ui
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+/*
+ * Les écrans de l'app. Ils sont sérialisables : si Android arrête l'app en arrière-plan,
+ * la pile d'écrans (et donc l'endroit où était l'utilisateur) est restaurée au retour.
+ * Les dates sont passées en texte (format de CodecTexte).
+ */
+
+/** Écran d'accueil : l'agenda (semaine par défaut). */
+@Serializable
+data object EcranAgenda : NavKey
+
+/** Détail d'une occurrence. [dateOrigine] identifie l'occurrence dans une série. */
+@Serializable
+data class EcranEvenement(val id: String, val debut: String, val fin: String, val dateOrigine: String) : NavKey
+
+/** Création d'un événement, proposé à la date [date] (`2027-03-10`). */
+@Serializable
+data class EcranNouvelEvenement(val date: String) : NavKey
+
+@Serializable
+data object EcranAgendas : NavKey
+
+@Serializable
+data object EcranReglages : NavKey
