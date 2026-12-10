@@ -1,5 +1,5 @@
 # Intégration continue : à chaque push et chaque pull request, compile et teste tout le projet
-# (Kotlin : core, serveur, Android ; web : SvelteKit).
+# (Kotlin : core, serveur, Android ; web : SvelteKit ; secrets ; environnement de dev).
 name: CI
 
 on:
@@ -95,3 +95,27 @@ jobs:
           name: web-build
           path: web/build/
           retention-days: 14
+
+  secrets:
+    name: Secrets (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Historique complet : un secret ajouté puis supprimé reste visible dans Git.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Recherche de secrets dans tout l'historique
+        run: scripts/verifier-secrets.sh --tout
+
+  dev:
+    name: Environnement de dev (docker compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # Vérifie que dev/compose.yaml est valide et que .env.example définit toutes les variables.
+      - name: Validation de dev/compose.yaml
+        run: docker compose --env-file .env.example -f dev/compose.yaml --profile serveur config --quiet
