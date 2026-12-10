@@ -151,6 +151,18 @@ Toutes les entités ont un identifiant **UUID** créé par l'appareil. Une créa
 - **Exception** : une occurrence modifiée (autre heure, autre lieu) est un événement à part, rattaché à la série et à la date d'origine de l'occurrence.
 - **Expansion** : les occurrences sont calculées à la demande pour une période affichée, et jamais toutes stockées. Une série « sans fin » ne pose donc aucun problème.
 
+**Modifier ou supprimer une occurrence** : l'app demande « cette occurrence / celle-ci et les suivantes / toute la série ».
+
+| Choix | Ce qui est enregistré |
+|---|---|
+| Cette occurrence | Une exception (modification) ou une date exclue (suppression) |
+| Celle-ci et les suivantes | La série est arrêtée juste avant (`UNTIL`) ; une nouvelle série (nouvel uid) reprend à cette date |
+| Toute la série | La série elle-même ; ses exceptions suivent |
+
+- L'occurrence affichée reçoit exactement ce qui a été saisi ; les autres ne reçoivent que les champs changés (une occurrence déplacée auparavant garde son horaire).
+- Un changement d'horaire est reporté en heure locale sur toute la portée, avec les dates exclues et la fin de la règle.
+- Si la règle de répétition change, les exceptions de la portée sont oubliées ; sans répétition, seule l'occurrence modifiée reste.
+
 ### 5.4 Partage
 
 | Entité | Champs principaux |
