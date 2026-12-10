@@ -1,0 +1,6 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"titre_page": "Tuttiplan",
+	"accueil_titre": "Bonjour {nom}",
+	"accueil_sous_titre": "Ton planning arrive bientôt."
+}

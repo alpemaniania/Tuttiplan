@@ -1,4 +1,5 @@
-# Intégration continue : à chaque push et chaque pull request, compile et teste tout le projet.
+# Intégration continue : à chaque push et chaque pull request, compile et teste tout le projet
+# (Kotlin : core, serveur, Android ; web : SvelteKit).
 name: CI
 
 on:
@@ -54,3 +55,43 @@ jobs:
             **/build/reports/
             **/build/test-results/
           retention-days: 7
+
+  web:
+    name: Web (SvelteKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # npm ci installe les versions exactes du package-lock.json,
+      # puis génère les traductions (script « prepare »).
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Format et analyse du code (Prettier, ESLint)
+        run: npm run lint
+
+      - name: Types et accessibilité (svelte-check, tsc)
+        run: npm run check
+
+      - name: Tests unitaires (Vitest)
+        run: npm test
+
+      - name: Construction du site
+        run: npm run build
+
+      - name: Publier le site construit
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-build
+          path: web/build/
+          retention-days: 14
