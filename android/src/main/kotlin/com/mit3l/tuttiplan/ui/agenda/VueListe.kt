@@ -39,7 +39,7 @@ import com.mit3l.tuttiplan.ui.commun.Libelles
 const val TAG_LISTE = "liste-agenda"
 
 /**
- * Événements jour par jour (vue liste, et provisoirement vues jour et semaine).
+ * Vue liste : les événements jour par jour.
  * Seuls les jours qui ont des événements sont affichés.
  */
 @Composable

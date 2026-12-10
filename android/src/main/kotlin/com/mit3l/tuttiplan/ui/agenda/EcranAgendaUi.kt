@@ -1,5 +1,6 @@
 package com.mit3l.tuttiplan.ui.agenda
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,13 +29,19 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.mit3l.tuttiplan.R
@@ -43,18 +50,19 @@ import com.mit3l.tuttiplan.ui.EcranAgendas
 import com.mit3l.tuttiplan.ui.EcranNouvelEvenement
 import com.mit3l.tuttiplan.ui.EcranReglages
 import com.mit3l.tuttiplan.ui.commun.Libelles
+import kotlin.math.abs
 
 const val TAG_TITRE = "titre-agenda"
 
 /**
  * Écran d'accueil : l'agenda, dans la vue choisie.
- *
- * Vues jour et semaine : provisoirement en liste, leurs grilles horaires arrivent à l'étape suivante.
+ * Glisser le doigt vers la gauche ou la droite change de période (comme les flèches).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EcranAgendaUi(viewModel: AgendaViewModel, ouvrir: (NavKey) -> Unit) {
     val etat by viewModel.etat.collectAsStateWithLifecycle()
+    val maintenant by viewModel.maintenant.collectAsStateWithLifecycle()
     val libelles = Libelles(LocalContext.current)
 
     Scaffold(
@@ -84,12 +92,46 @@ fun EcranAgendaUi(viewModel: AgendaViewModel, ouvrir: (NavKey) -> Unit) {
                 }
             }
             if (etat.chargement) LinearProgressIndicator(Modifier.fillMaxWidth())
-            when {
-                etat.erreur -> Message(stringResource(R.string.agenda_erreur))
-                etat.plage.vue == Vue.MOIS -> GrilleMois(etat, libelles, viewModel::ouvrirJour)
-                else -> VueListe(etat, libelles, ouvrir = { ouvrir(it) }, voirPlusLoin = viewModel::voirPlusLoin)
+            Box(Modifier.fillMaxSize().balayage(viewModel::precedent, viewModel::suivant)) {
+                when {
+                    etat.erreur -> Message(stringResource(R.string.agenda_erreur))
+                    etat.plage.vue == Vue.MOIS -> GrilleMois(etat, libelles, viewModel::ouvrirJour)
+                    etat.plage.vue == Vue.LISTE -> VueListe(etat, libelles, ouvrir = { ouvrir(it) }, voirPlusLoin = viewModel::voirPlusLoin)
+                    else -> VueHoraire(
+                        etat = etat,
+                        maintenant = maintenant,
+                        libelles = libelles,
+                        ouvrir = { ouvrir(it) },
+                        ouvrirJour = viewModel::ouvrirJour,
+                        creer = { jour, heure -> ouvrir(EcranNouvelEvenement(jour.toString(), heure.toString())) },
+                    )
+                }
             }
         }
+    }
+}
+
+/** Seuil de glissement horizontal pour changer de période. */
+private val SEUIL_BALAYAGE = 80.dp
+
+/** Glisser vers la gauche = période suivante (à l'inverse pour les langues écrites de droite à gauche). */
+@Composable
+private fun Modifier.balayage(precedent: () -> Unit, suivant: () -> Unit): Modifier {
+    val droiteAGauche = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val seuil = with(LocalDensity.current) { SEUIL_BALAYAGE.toPx() }
+    val avant by rememberUpdatedState(precedent)
+    val apres by rememberUpdatedState(suivant)
+    return pointerInput(droiteAGauche, seuil) {
+        var total = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { total = 0f },
+            onDragEnd = {
+                if (abs(total) >= seuil) {
+                    val versLaGauche = total < 0
+                    if (versLaGauche != droiteAGauche) apres() else avant()
+                }
+            },
+        ) { _, delta -> total += delta }
     }
 }
 

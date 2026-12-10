@@ -1,16 +1,25 @@
 package com.mit3l.tuttiplan.ui
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.mit3l.tuttiplan.Conteneur
 import com.mit3l.tuttiplan.core.modele.Calendrier
@@ -19,11 +28,15 @@ import com.mit3l.tuttiplan.core.modele.Moment
 import com.mit3l.tuttiplan.core.modele.Recurrence
 import com.mit3l.tuttiplan.donnees.BaseTuttiplan
 import com.mit3l.tuttiplan.donnees.DepotAgenda
+import com.mit3l.tuttiplan.ui.agenda.TAG_GRILLE_HORAIRE
 import com.mit3l.tuttiplan.ui.agenda.TAG_LISTE
+import com.mit3l.tuttiplan.ui.agenda.TAG_MAINTENANT
 import com.mit3l.tuttiplan.ui.agenda.TAG_TITRE
+import com.mit3l.tuttiplan.ui.agenda.tagColonne
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -34,6 +47,7 @@ import org.robolectric.annotation.Config
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
@@ -59,8 +73,13 @@ abstract class AppTestBase {
             depot.enregistrer(
                 listOf(
                     evt("Dentiste", "2027-03-10T09:00", "2027-03-10T09:30"),
+                    evt("Appel", "2027-03-10T09:15", "2027-03-10T09:45"),
                     evt("Répétition", "2027-03-02T19:00", "2027-03-02T21:00", rrule = "FREQ=WEEKLY;BYDAY=TU"),
                     evt("Concert", "2027-03-20T20:30", "2027-03-20T23:00"),
+                    Evenement(
+                        id = UUID.randomUUID(), calendrierId = perso.id, uid = "anniversaire@test", titre = "Anniversaire",
+                        debut = Moment.jour("2027-03-12"), fin = Moment.jour("2027-03-13"),
+                    ),
                     Evenement(
                         id = UUID.randomUUID(), calendrierId = perso.id, uid = "vacances@test", titre = "Vacances",
                         debut = Moment.jour("2027-04-19"), fin = Moment.jour("2027-04-22"),
@@ -86,23 +105,46 @@ abstract class AppTestBase {
         lieu = "Auxerre", recurrence = rrule?.let(::Recurrence),
     )
 
+    /** Texte affiché, ou description lue par TalkBack (grilles : cases et blocs). */
+    private fun texteOuDescription(texte: String) = hasText(texte, substring = true) or hasContentDescription(texte, substring = true)
+
     /** Les lectures de la base se font en arrière-plan : on attend que le texte apparaisse. */
-    protected fun attendre(texte: String) = compose.waitUntilAtLeastOneExists(hasText(texte, substring = true), 5_000)
+    protected fun attendre(texte: String) = compose.waitUntilAtLeastOneExists(texteOuDescription(texte), 5_000)
+
+    protected fun existe(texte: String) = compose.onAllNodes(texteOuDescription(texte)).fetchSemanticsNodes().isNotEmpty()
+
+    /** Bloc d'un événement dans la grille horaire : sa description commence par son titre. */
+    protected fun bloc(titre: String) = SemanticsMatcher("événement « $titre »") { noeud ->
+        noeud.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith("$titre, ") }
+    }
 
     protected fun titre(): String =
-        compose.onNodeWithTag(TAG_TITRE).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString()
+        compose.onNodeWithTag(TAG_TITRE).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
 }
 
 @Config(qualifiers = "en")
 class AppTuttiplanTest : AppTestBase() {
 
     @Test
-    fun `s'ouvre sur la semaine en cours, avec ses evenements`() {
+    fun `s'ouvre sur la semaine en cours, descendue vers l'heure actuelle`() {
         attendre("Dentiste")
-        compose.onNodeWithText("Dentiste").assertIsDisplayed()
-        compose.onNodeWithText("Répétition").assertIsDisplayed() // mardi 9 mars
         assertTrue("titre : ${titre()}", titre().contains("8") && titre().contains("14"))
-        assertTrue(compose.onAllNodes(hasText("Concert")).fetchSemanticsNodes().isEmpty())
+        // Il est 10 h : la grille commence vers 9 h, le dentiste (9 h) est visible sans défiler.
+        compose.onNode(bloc("Dentiste")).assertIsDisplayed()
+        compose.onNode(bloc("Répétition")).assertExists() // mardi 19 h, plus bas
+        compose.onNode(bloc("Anniversaire")).assertIsDisplayed() // journée entière : bandeau du haut
+        compose.onNodeWithTag(TAG_MAINTENANT).assertExists()
+        assertFalse(existe("Concert"))
+    }
+
+    @Test
+    fun `evenements qui se chevauchent - cote a cote`() {
+        attendre("Appel")
+        val dentiste = compose.onNode(bloc("Dentiste")).fetchSemanticsNode().boundsInRoot
+        val appel = compose.onNode(bloc("Appel")).fetchSemanticsNode().boundsInRoot
+        assertTrue("$dentiste / $appel", appel.left >= dentiste.right)
+        // L'appel (9 h 15) commence pendant le dentiste (9 h - 9 h 30).
+        assertTrue("$dentiste / $appel", appel.top > dentiste.top && appel.top < dentiste.bottom)
     }
 
     @Test
@@ -110,9 +152,41 @@ class AppTuttiplanTest : AppTestBase() {
         attendre("Dentiste")
         compose.onNodeWithContentDescription("Next period").performClick()
         attendre("Concert") // samedi 20 mars
-        assertTrue(compose.onAllNodes(hasText("Dentiste")).fetchSemanticsNodes().isEmpty())
+        assertFalse(existe("Dentiste"))
+        // Aujourd'hui n'est pas dans cette semaine : pas de ligne « maintenant ».
+        assertTrue(compose.onAllNodesWithTag(TAG_MAINTENANT).fetchSemanticsNodes().isEmpty())
         compose.onNodeWithText("Today").performClick()
         attendre("Dentiste")
+    }
+
+    @Test
+    fun `glisser vers la gauche - semaine suivante`() {
+        attendre("Dentiste")
+        compose.onNodeWithTag(TAG_GRILLE_HORAIRE).performTouchInput { swipeLeft() }
+        attendre("Concert")
+        assertTrue("titre : ${titre()}", titre().contains("15") && titre().contains("21"))
+    }
+
+    @Test
+    fun `toucher un jour de la semaine - vue jour`() {
+        attendre("Dentiste")
+        compose.onNode(hasContentDescription("Today, Wednesday, March 10", substring = true)).performClick()
+        compose.waitUntil(5_000) { titre().contains("Wednesday") }
+        compose.onNode(bloc("Dentiste")).assertIsDisplayed()
+        assertFalse(existe("Répétition"))
+    }
+
+    @Test
+    fun `toucher un creneau vide - nouvel evenement`() {
+        attendre("Dentiste")
+        // 10 h 30 mercredi : rien de prévu. Les coordonnées d'un toucher partent du haut de la partie
+        // visible de la colonne (la grille a défilé vers 9 h) : on retire la partie cachée au-dessus.
+        val colonne = compose.onNodeWithTag(tagColonne(LocalDate.parse("2027-03-10")))
+        val noeud = colonne.fetchSemanticsNode()
+        val cache = noeud.boundsInRoot.top - noeud.positionInRoot.y
+        val y = with(compose.density) { (48.dp * 10.5f).toPx() } - cache
+        colonne.performTouchInput { click(Offset(centerX, y)) }
+        compose.onNodeWithText("Coming soon.").assertIsDisplayed()
     }
 
     private fun choisirVue(nom: String) {
@@ -160,7 +234,7 @@ class AppTuttiplanTest : AppTestBase() {
     @Test
     fun `ouvrir un evenement puis revenir`() {
         attendre("Dentiste")
-        compose.onNodeWithText("Dentiste").performClick()
+        compose.onNode(bloc("Dentiste")).performClick()
         attendre("Auxerre")
         compose.onNodeWithText("Dentiste").assertIsDisplayed()
         compose.onNodeWithContentDescription("Back").performClick()
@@ -188,6 +262,6 @@ class AppTuttiplanFrancaisTest : AppTestBase() {
         compose.onNodeWithText("Aujourd'hui").assertIsDisplayed()
         compose.onNodeWithContentDescription("Nouvel événement").assertIsDisplayed()
         assertTrue("titre : ${titre()}", titre().contains("mars"))
-        compose.onNodeWithText("Aujourd'hui, mercredi 10 mars").assertIsDisplayed()
+        compose.onNode(hasContentDescription("Aujourd'hui, mercredi 10 mars", substring = true)).assertIsDisplayed()
     }
 }

@@ -17,9 +17,9 @@ data object EcranAgenda : NavKey
 @Serializable
 data class EcranEvenement(val id: String, val debut: String, val fin: String, val dateOrigine: String) : NavKey
 
-/** Création d'un événement, proposé à la date [date] (`2027-03-10`). */
+/** Création d'un événement, proposé à la date [date] (`2027-03-10`) et, si choisie dans la grille, à l'[heure] (`14:00`). */
 @Serializable
-data class EcranNouvelEvenement(val date: String) : NavKey
+data class EcranNouvelEvenement(val date: String, val heure: String? = null) : NavKey
 
 @Serializable
 data object EcranAgendas : NavKey
