@@ -4,6 +4,7 @@ import com.mit3l.tuttiplan.core.modele.DonneeInvalide
 import com.mit3l.tuttiplan.core.modele.Evenement
 import com.mit3l.tuttiplan.core.modele.Moment
 import com.mit3l.tuttiplan.core.modele.OrigineEvenement
+import com.mit3l.tuttiplan.core.modele.Rappel
 import com.mit3l.tuttiplan.core.modele.Recurrence
 import com.mit3l.tuttiplan.core.modele.StatutEvenement
 import net.fortuna.ical4j.data.CalendarBuilder
@@ -15,6 +16,7 @@ import net.fortuna.ical4j.model.component.VEvent
 import net.fortuna.ical4j.model.parameter.TzId
 import net.fortuna.ical4j.model.property.DateListProperty
 import net.fortuna.ical4j.model.property.DateProperty
+import net.fortuna.ical4j.model.property.Trigger
 import java.io.IOException
 import java.io.StringReader
 import java.time.Instant
@@ -80,6 +82,7 @@ internal class LectureIcs(
                 recurrence = recurrence(v, debut, uid),
                 recurrenceId = dateProp(v, "RECURRENCE-ID")?.let { aligner(moment(it, uid), debut) },
                 categorie = CategoriesIcs.depuisIcs(v.getProperties<Property>("CATEGORIES").flatMap { decouper(it.value) }),
+                rappels = rappels(v, uid),
                 origine = OrigineEvenement.IMPORT,
                 version = (texte(v, "SEQUENCE")?.toLongOrNull() ?: 0L).coerceAtLeast(0L) + 1,
                 modifieLe = dateProp(v, "LAST-MODIFIED")?.let { instant(it.date) } ?: Instant.EPOCH,
@@ -121,6 +124,42 @@ internal class LectureIcs(
             exdates = dates(v, "EXDATE", debut, uid),
             rdates = dates(v, "RDATE", debut, uid),
         )
+    }
+
+    /**
+     * Rappels (blocs VALARM). Seuls les déclencheurs « X avant le début » (ou au début) sont
+     * pris en charge ; les autres (date fixe, après le début, relatif à la fin) sont signalés.
+     */
+    private fun rappels(v: VEvent, uid: String): Set<Rappel> {
+        fun ignore(raison: String): Rappel? {
+            avertissements += Avertissement(RaisonAvertissement.NON_PRIS_EN_CHARGE, uid, "rappel $raison ignoré")
+            return null
+        }
+        val rappels = v.alarms.mapNotNull { alarme ->
+            val trigger = alarme.getProperty<Trigger>("TRIGGER").orElse(null) ?: return@mapNotNull ignore("sans déclencheur")
+            try {
+                val relatifFin = trigger.getParameter<Parameter>("RELATED").map { it.value }.orElse("").equals("END", ignoreCase = true)
+                val decalage = when (val d = trigger.duration) {
+                    is java.time.Duration -> d
+                    is Period -> java.time.Duration.ofDays(d.toTotalMonths() * 30 + d.days)
+                    else -> null
+                }
+                when {
+                    trigger.isAbsolute -> ignore("à date fixe")
+                    relatifFin -> ignore("relatif à la fin")
+                    decalage == null -> ignore("illisible")
+                    decalage > java.time.Duration.ZERO -> ignore("après le début")
+                    decalage.negated() > Rappel.AVANT_MAX -> ignore("plus de 4 semaines avant")
+                    else -> Rappel(decalage.negated().withNanos(0))
+                }
+            } catch (e: RuntimeException) {
+                ignore("illisible (${e.message})")
+            }
+        }.toSortedSet()
+        if (rappels.size > Rappel.MAX_PAR_EVENEMENT) {
+            avertissements += Avertissement(RaisonAvertissement.NON_PRIS_EN_CHARGE, uid, "${rappels.size} rappels, ${Rappel.MAX_PAR_EVENEMENT} gardés")
+        }
+        return rappels.take(Rappel.MAX_PAR_EVENEMENT).toSet()
     }
 
     private fun dates(v: VEvent, nom: String, debut: Moment, uid: String): Set<Moment> =

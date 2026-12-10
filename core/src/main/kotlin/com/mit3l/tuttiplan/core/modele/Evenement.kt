@@ -39,6 +39,8 @@ data class Evenement(
     /** Pour une occurrence modifiée : date d'origine de l'occurrence dans la série. */
     val recurrenceId: Moment? = null,
     val categorie: Categorie? = null,
+    /** Rappels de chaque occurrence ; aucun par défaut (l'app propose [Rappel.parDefaut] à la création). */
+    val rappels: Set<Rappel> = emptySet(),
     val origine: OrigineEvenement = OrigineEvenement.MANUELLE,
     /** Augmente à chaque modification : sert à détecter les conflits de synchronisation. */
     val version: Long = 1,
@@ -57,6 +59,7 @@ data class Evenement(
         verifier(finApresDebut(debut, fin), ErreurValidation.FIN_AVANT_DEBUT) { "$debut -> $fin" }
         verifier(recurrenceId == null || recurrenceId::class == debut::class, ErreurValidation.RECURRENCE_ID_DE_TYPE_DIFFERENT)
         verifier(recurrenceId == null || recurrence == null, ErreurValidation.EXCEPTION_AVEC_RECURRENCE)
+        verifier(rappels.size <= Rappel.MAX_PAR_EVENEMENT, ErreurValidation.TROP_DE_RAPPELS) { "${rappels.size}" }
         recurrence?.let { r ->
             verifier(
                 (r.exdates + r.rdates).all { it::class == debut::class },

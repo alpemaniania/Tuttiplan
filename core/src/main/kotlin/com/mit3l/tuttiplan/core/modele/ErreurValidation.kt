@@ -22,6 +22,8 @@ enum class ErreurValidation {
     NOM_CALENDRIER_VIDE,
     COULEUR_INVALIDE,
     DELAI_RELANCE_NEGATIF,
+    RAPPEL_INVALIDE,
+    TROP_DE_RAPPELS,
 }
 
 /** Donnée refusée : [erreur] dit pourquoi, pour afficher un message traduit. */

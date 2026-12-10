@@ -4,6 +4,7 @@ import com.mit3l.tuttiplan.core.modele.Categorie
 import com.mit3l.tuttiplan.core.modele.Evenement
 import com.mit3l.tuttiplan.core.modele.Moment
 import com.mit3l.tuttiplan.core.modele.OrigineEvenement
+import com.mit3l.tuttiplan.core.modele.Rappel
 import com.mit3l.tuttiplan.core.modele.Recurrence
 import com.mit3l.tuttiplan.core.modele.StatutEvenement
 import com.mit3l.tuttiplan.core.recurrence.Occurrences
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -46,12 +48,13 @@ class IcsTest {
             recurrence: Recurrence? = null,
             recurrenceId: Moment? = null,
             categorie: Categorie? = null,
+            rappels: Set<Rappel> = emptySet(),
             version: Long = 1,
             modifieLe: Instant = Instant.EPOCH,
         ) = Evenement(
             id = UUID.randomUUID(), calendrierId = calendrier, uid = uid, titre = titre, debut = debut, fin = fin,
             description = description, lieu = lieu, statut = statut, recurrence = recurrence, recurrenceId = recurrenceId,
-            categorie = categorie, origine = OrigineEvenement.IMPORT, version = version, modifieLe = modifieLe,
+            categorie = categorie, rappels = rappels, origine = OrigineEvenement.IMPORT, version = version, modifieLe = modifieLe,
         )
 
         private val evenements = listOf(
@@ -64,14 +67,14 @@ class IcsTest {
                     exdates = setOf(h("2027-03-16T19:00"), h("2027-03-30T19:00")),
                     rdates = setOf(h("2027-03-27T15:00")),
                 ),
-                categorie = Categorie.MUSIQUE, version = 4, modifieLe = Instant.parse("2027-01-10T09:00:00Z"),
+                categorie = Categorie.MUSIQUE, rappels = setOf(Rappel(Duration.ofMinutes(30)), Rappel(Duration.ofDays(1))), version = 4, modifieLe = Instant.parse("2027-01-10T09:00:00Z"),
             ),
             evt(
                 "serie@tuttiplan", "Répétition générale", h("2027-03-23T20:00"), h("2027-03-23T22:30"),
                 recurrenceId = h("2027-03-23T19:00"), statut = StatutEvenement.PROVISOIRE,
             ),
-            evt("vacances@tuttiplan", "Vacances 🏖️ à la mer", Moment.jour("2027-07-01"), Moment.jour("2027-07-15"), categorie = Categorie.FAMILLE),
-            evt("visio@tuttiplan", "Visio", h("2027-04-05T15:00", "UTC"), h("2027-04-05T16:00", "UTC"), statut = StatutEvenement.ANNULE),
+            evt("vacances@tuttiplan", "Vacances 🏖️ à la mer", Moment.jour("2027-07-01"), Moment.jour("2027-07-15"), categorie = Categorie.FAMILLE, rappels = setOf(Rappel.PAR_DEFAUT_JOURNEE)),
+            evt("visio@tuttiplan", "Visio", h("2027-04-05T15:00", "UTC"), h("2027-04-05T16:00", "UTC"), statut = StatutEvenement.ANNULE, rappels = setOf(Rappel(Duration.ZERO))),
             evt("ny@tuttiplan", "Conférence à New York", h("2027-09-14T09:00", "America/New_York"), h("2027-09-14T17:30", "America/New_York")),
             evt(
                 "long@tuttiplan",
@@ -106,6 +109,7 @@ class IcsTest {
             assertTrue("DTSTART:20270405T150000Z" in lignes)
             assertTrue("DTSTART;VALUE=DATE:20270701" in lignes)
             assertTrue("EXDATE;TZID=Europe/Paris:20270316T190000,20270330T190000" in lignes)
+            assertEquals(listOf("TRIGGER:-PT30M", "TRIGGER:-PT24H", "TRIGGER:-PT15H", "TRIGGER:PT0S"), lignes.filter { it.startsWith("TRIGGER") })
         }
 
         @Test
@@ -148,6 +152,14 @@ class IcsTest {
             val modif = parUid("7kukuqrfedlm2f9t3vqv1qgkpj@google.com").single { it.estException }
             assertEquals(h("2027-03-23T19:00"), modif.recurrenceId)
             assertEquals("Théâtre municipal", modif.lieu)
+        }
+
+        @Test
+        fun `rappels au format Google - 30 min et 1 jour avant, 9 h la veille pour une journee entiere`() {
+            val serie = parUid("7kukuqrfedlm2f9t3vqv1qgkpj@google.com").single { it.estSerie }
+            assertEquals(setOf(Rappel(Duration.ofMinutes(30)), Rappel(Duration.ofDays(1))), serie.rappels)
+            assertEquals(setOf(Rappel.PAR_DEFAUT_JOURNEE), parUid("vacances-paques-2027@google.com").single().rappels)
+            assertEquals(emptySet<Rappel>(), parUid("visio-equipe@google.com").single().rappels)
         }
 
         @Test
@@ -201,6 +213,7 @@ class IcsTest {
             assertEquals(Instant.parse("2027-05-10T08:00:00Z"), comite.debut.versInstant(paris))
             assertEquals(Instant.parse("2027-05-10T09:30:00Z"), comite.fin.versInstant(paris))
             assertEquals("Ordre du jour en pièce jointe.\n", comite.description)
+            assertEquals(setOf(Rappel(Duration.ofMinutes(15))), comite.rappels)
         }
 
         @Test
@@ -269,6 +282,38 @@ class IcsTest {
         fun `date exclue en date seule alignee sur l'heure de la serie`() {
             val e = resultat.evenements.single { it.uid == "exdate-date" }
             assertEquals(setOf(h("2027-06-08T08:00")), e.recurrence!!.exdates)
+        }
+    }
+
+    @Nested
+    inner class RappelsNonPrisEnCharge {
+        private fun avecAlarmes(vararg triggers: String): ResultatImport = lire(
+            buildString {
+                append("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Test//Test//FR\nBEGIN:VEVENT\nUID:alarmes\n")
+                append("DTSTART:20270601T090000Z\nDTEND:20270601T100000Z\nSUMMARY:Alarmes\n")
+                triggers.forEach { append("BEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:Rappel\n$it\nEND:VALARM\n") }
+                append("END:VEVENT\nEND:VCALENDAR\n")
+            },
+        )
+
+        @Test
+        fun `seuls les rappels avant le debut sont gardes, les autres sont signales`() {
+            val r = avecAlarmes(
+                "TRIGGER:-PT10M",
+                "TRIGGER;VALUE=DATE-TIME:20270601T080000Z",
+                "TRIGGER;RELATED=END:-PT5M",
+                "TRIGGER:PT5M",
+                "TRIGGER:-P5W",
+            )
+            assertEquals(setOf(Rappel(Duration.ofMinutes(10))), r.evenements.single().rappels)
+            assertEquals(4, r.avertissements.count { it.raison == RaisonAvertissement.NON_PRIS_EN_CHARGE && it.uid == "alarmes" })
+        }
+
+        @Test
+        fun `rappels en double fusionnes, cinq au maximum`() {
+            val r = avecAlarmes("TRIGGER:-PT10M", "TRIGGER:-PT10M", "TRIGGER:-PT1H", "TRIGGER:-PT2H", "TRIGGER:-PT3H", "TRIGGER:-PT4H", "TRIGGER:-P1W")
+            assertEquals(listOf(10L, 60, 120, 180, 240), r.evenements.single().rappels.sorted().map { it.avant.toMinutes() })
+            assertTrue(r.avertissements.any { it.raison == RaisonAvertissement.NON_PRIS_EN_CHARGE })
         }
     }
 
