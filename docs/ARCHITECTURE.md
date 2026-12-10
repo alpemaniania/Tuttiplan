@@ -74,7 +74,10 @@ Il n'existe donc qu'**une seule implémentation** des règles de récurrence : p
 |---|---|---|
 | Langage app + serveur | Kotlin | Un seul langage pour l'app, le serveur et `core` |
 | Interface Android | Jetpack Compose, Material 3 | Moderne et accessible. Suit le thème clair/sombre et les couleurs dynamiques du téléphone |
-| Base locale Android | Room (SQLite) | Standard Android, adapté au hors ligne |
+| Base locale Android | Room 3 (SQLite) | Standard Android, adapté au hors ligne. Schéma de chaque version committé dans `android/schemas/` |
+| Navigation Android | Navigation 3 | La pile d'écrans est une simple liste, restaurée si Android arrête l'app |
+| Dépendances Android | Conteneur « fait main » (`Conteneur`) | Pas de bibliothèque d'injection : tout est créé à un seul endroit, remplaçable dans les tests |
+| Tests Android | Robolectric + tests d'écran Compose | Base et écrans testés sur l'ordinateur et dans la CI, sans émulateur |
 | Tâches de fond Android | WorkManager | Synchro et rappels, même après un redémarrage |
 | Serveur | Ktor | Léger, en Kotlin |
 | Accès base serveur | Exposed + Flyway | Requêtes en Kotlin + migrations versionnées |

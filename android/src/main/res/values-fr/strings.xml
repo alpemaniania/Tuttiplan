@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accueil_titre">Bonjour %1$s</string>
-    <string name="accueil_sous_titre">Ton planning arrive bientôt.</string>
+    <!-- Agenda créé au premier lancement -->
+    <string name="calendrier_par_defaut">Personnel</string>
+
+    <!-- Vues -->
+    <string name="vue_jour">Jour</string>
+    <string name="vue_semaine">Semaine</string>
+    <string name="vue_mois">Mois</string>
+    <string name="vue_liste">Liste</string>
+    <string name="liste_a_partir_de">À partir du %1$s</string>
+
+    <!-- Actions (aussi lues par TalkBack pour les boutons à icône) -->
+    <string name="action_aujourdhui">Aujourd\'hui</string>
+    <string name="action_choisir_vue">Changer de vue</string>
+    <string name="action_plus">Plus d\'options</string>
+    <string name="action_precedent">Période précédente</string>
+    <string name="action_suivant">Période suivante</string>
+    <string name="action_nouvel_evenement">Nouvel événement</string>
+    <string name="action_retour">Retour</string>
+
+    <!-- Écrans -->
+    <string name="ecran_agendas">Agendas</string>
+    <string name="ecran_reglages">Réglages</string>
+    <string name="bientot">Bientôt disponible.</string>
+
+    <!-- Agenda -->
+    <string name="agenda_vide">Rien de prévu sur cette période.</string>
+    <string name="agenda_erreur">Impossible de charger l\'agenda.</string>
+    <string name="agenda_tronque">Certains événements répétés ne sont pas tous affichés.</string>
+    <string name="chargement">Chargement…</string>
+    <string name="toute_la_journee">Toute la journée</string>
+
+    <!-- Événement -->
+    <string name="evenement_introuvable">Cet événement n\'existe plus.</string>
+    <string name="evenement_repete">Se répète</string>
 </resources>

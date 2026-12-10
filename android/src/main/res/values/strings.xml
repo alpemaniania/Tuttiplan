@@ -2,6 +2,39 @@
 <!-- Textes en anglais : langue par défaut, utilisée quand la langue du téléphone n'est pas traduite. -->
 <resources>
     <string name="app_name" translatable="false">Tuttiplan</string>
-    <string name="accueil_titre">Hello %1$s</string>
-    <string name="accueil_sous_titre">Your planning is coming soon.</string>
+
+    <!-- Agenda créé au premier lancement -->
+    <string name="calendrier_par_defaut">Personal</string>
+
+    <!-- Vues -->
+    <string name="vue_jour">Day</string>
+    <string name="vue_semaine">Week</string>
+    <string name="vue_mois">Month</string>
+    <string name="vue_liste">List</string>
+    <string name="liste_a_partir_de">From %1$s</string>
+
+    <!-- Actions (aussi lues par TalkBack pour les boutons à icône) -->
+    <string name="action_aujourdhui">Today</string>
+    <string name="action_choisir_vue">Change view</string>
+    <string name="action_plus">More options</string>
+    <string name="action_precedent">Previous period</string>
+    <string name="action_suivant">Next period</string>
+    <string name="action_nouvel_evenement">New event</string>
+    <string name="action_retour">Back</string>
+
+    <!-- Écrans -->
+    <string name="ecran_agendas">Calendars</string>
+    <string name="ecran_reglages">Settings</string>
+    <string name="bientot">Coming soon.</string>
+
+    <!-- Agenda -->
+    <string name="agenda_vide">Nothing planned for this period.</string>
+    <string name="agenda_erreur">The calendar could not be loaded.</string>
+    <string name="agenda_tronque">Some repeating events are not all shown.</string>
+    <string name="chargement">Loading…</string>
+    <string name="toute_la_journee">All day</string>
+
+    <!-- Événement -->
+    <string name="evenement_introuvable">This event no longer exists.</string>
+    <string name="evenement_repete">Repeats</string>
 </resources>

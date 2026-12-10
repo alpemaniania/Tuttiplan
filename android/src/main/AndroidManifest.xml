@@ -9,6 +9,7 @@
       res/xml/regles_extraction.xml (transfert direct vers un nouveau téléphone autorisé).
     -->
     <application
+        android:name=".TuttiplanApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/regles_extraction"
         tools:ignore="DataExtractionRules"
