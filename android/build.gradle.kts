@@ -2,6 +2,14 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room3)
+}
+
+// Schéma de la base exporté à chaque version (fichiers JSON versionnés dans Git) :
+// sert à écrire et tester les migrations quand la structure change.
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {
@@ -43,6 +51,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    testOptions {
+        // Robolectric a besoin des ressources de l'app pour les tests sur l'ordinateur.
+        unitTests.isIncludeAndroidResources = true
+    }
+
     androidResources {
         // Permet de choisir la langue de l'app dans les réglages d'Android 13+, indépendamment du téléphone.
         generateLocaleConfig = true
@@ -60,4 +73,13 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     debugImplementation(libs.compose.ui.tooling)
+
+    implementation(libs.room3.runtime)
+    ksp(libs.room3.compiler)
+    implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

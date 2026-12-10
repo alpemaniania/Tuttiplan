@@ -44,6 +44,13 @@ jobs:
           path: core/build/reports/kover/html/
           retention-days: 14
 
+      - name: Tests Android sur l'ordinateur (base de données, avec Robolectric)
+        run: ./gradlew :android:testFossDebugUnitTest
+
+      - name: Schéma de la base à jour dans Git
+        # Changer la structure de la base sans committer le nouveau schéma (et sa migration) est refusé.
+        run: git diff --exit-code -- android/schemas/ && test -z "$(git status --porcelain -- android/schemas/)"
+
       - name: Compilation Android (variantes foss et play) et analyse lint
         run: ./gradlew :android:assembleFossDebug :android:assemblePlayDebug :android:lintFossDebug
 
