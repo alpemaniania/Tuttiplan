@@ -127,13 +127,18 @@ Toutes les entités ont un identifiant **UUID** créé par l'appareil. Une créa
 | Entité | Champs principaux |
 |---|---|
 | **Calendrier** | id, propriétaire, fournisseur, id externe, nom, couleur, fuseau par défaut, type (`PERSO` ou `PARTAGE`), politique de relance, curseur de synchro |
-| **Événement** | id, calendrier, uid iCal, titre, description, lieu, début, fin, journée entière, statut (`CONFIRMÉ`, `PROVISOIRE`, `ANNULÉ`), récurrence, catégorie (travail, musique, sport, perso…), origine (manuelle, suggestion, import), version, supprimé (marqueur), modifié le, modifié par |
+| **Événement** | id, calendrier, uid iCal, titre, description, lieu, début, fin, journée entière, statut (`CONFIRMÉ`, `PROVISOIRE`, `ANNULÉ`), récurrence, catégorie (travail, musique, sport, perso…), rappels (jusqu'à 5, ex. 30 min avant), origine (manuelle, suggestion, import), version, supprimé (marqueur), modifié le, modifié par |
 
 **Comment sont stockés le début et la fin :**
 - on garde **l'heure locale + le fuseau IANA** (ex. `2027-03-12T20:30` + `Europe/Paris`), et pas seulement l'heure UTC ;
 - c'est indispensable pour les récurrences : « tous les mardis à 19 h » doit rester à 19 h après le passage à l'heure d'été ;
 - un instant UTC est calculé à côté, pour trier et chercher rapidement ;
 - les événements « journée entière » n'ont qu'une date, sans heure ni fuseau.
+
+**Rappels :**
+- un rappel est un délai avant le début de chaque occurrence (bloc `VALARM` des fichiers ICS) ;
+- proposé par défaut à la création : 30 min avant, ou 9 h la veille pour une journée entière ;
+- l'app ne programme que les notifications des prochaines heures et recommence régulièrement : une série sans fin ne crée jamais des milliers d'alarmes.
 
 ### 5.3 Récurrence (norme RFC 5545)
 

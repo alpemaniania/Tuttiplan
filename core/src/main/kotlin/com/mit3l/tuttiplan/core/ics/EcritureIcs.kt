@@ -59,6 +59,14 @@ internal object EcritureIcs {
             addAll(listeDeDates("RDATE", r.rdates))
         }
         e.recurrenceId?.let { add(propriete("RECURRENCE-ID", it)) }
+        e.rappels.sorted().forEach { r ->
+            add("BEGIN:VALARM")
+            add("ACTION:DISPLAY")
+            add("DESCRIPTION:${echapper(e.titre)}")
+            // Durée exacte (ex. -PT30M, -PT15H), relative au début de l'événement.
+            add("TRIGGER:${if (r.avant.isZero) "PT0S" else "-${r.avant}"}")
+            add("END:VALARM")
+        }
         add("END:VEVENT")
     }
 
