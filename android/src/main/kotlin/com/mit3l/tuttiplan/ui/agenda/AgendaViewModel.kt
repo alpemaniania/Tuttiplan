@@ -5,25 +5,32 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mit3l.tuttiplan.Conteneur
 import com.mit3l.tuttiplan.core.affichage.Agencement
+import com.mit3l.tuttiplan.core.affichage.JourPlace
+import com.mit3l.tuttiplan.core.affichage.PlacementHoraire
 import com.mit3l.tuttiplan.core.affichage.Plage
 import com.mit3l.tuttiplan.core.affichage.Vue
 import com.mit3l.tuttiplan.core.affichage.Vues
 import com.mit3l.tuttiplan.core.recurrence.Occurrence
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
+
+private const val MINUTE_MS = 60_000L
 
 /** Ce que l'écran agenda affiche. */
 data class EtatAgenda(
@@ -34,6 +41,8 @@ data class EtatAgenda(
     val occurrences: List<Occurrence> = emptyList(),
     /** Occurrences de chaque jour de la plage (un événement sur plusieurs jours est sur chacun). */
     val parJour: Map<LocalDate, List<Occurrence>> = emptyMap(),
+    /** Vues jour et semaine : placement de chaque jour dans la grille horaire. */
+    val placement: Map<LocalDate, JourPlace> = emptyMap(),
     /** Couleur `#RRGGBB` de chaque agenda. */
     val couleurs: Map<UUID, String> = emptyMap(),
     val chargement: Boolean = true,
@@ -66,12 +75,18 @@ class AgendaViewModel(private val conteneur: Conteneur) : ViewModel() {
             val plage = plage(s)
             val fuseau = conteneur.fuseau()
             combine(conteneur.depot.occurrences(plage.periode(fuseau), fuseau), conteneur.depot.calendriers()) { resultat, calendriers ->
+                val parJour = Agencement.parJour(resultat.occurrences, plage.jours, fuseau)
                 EtatAgenda(
                     plage = plage,
                     aujourdhui = aujourdhui(),
                     fuseau = fuseau,
                     occurrences = resultat.occurrences,
-                    parJour = Agencement.parJour(resultat.occurrences, plage.jours, fuseau),
+                    parJour = parJour,
+                    placement = if (plage.vue == Vue.JOUR || plage.vue == Vue.SEMAINE) {
+                        parJour.mapValues { (jour, occurrences) -> PlacementHoraire.jour(occurrences, jour, fuseau) }
+                    } else {
+                        emptyMap()
+                    },
                     couleurs = calendriers.associate { it.id to it.couleur },
                     chargement = false,
                     tronque = resultat.tronque,
@@ -82,10 +97,19 @@ class AgendaViewModel(private val conteneur: Conteneur) : ViewModel() {
                     Log.e("AgendaViewModel", "Lecture de l'agenda impossible", e)
                     emit(EtatAgenda(plage, aujourdhui(), fuseau, chargement = false, erreur = true))
                 }
-                // Répartition par jour calculée hors du fil d'affichage.
+                // Répartition par jour et placement calculés hors du fil d'affichage.
                 .flowOn(Dispatchers.Default)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EtatAgenda(plage(selection.value), aujourdhui(), conteneur.fuseau()))
+
+    /** Heure actuelle, mise à jour au début de chaque minute (ligne « maintenant » de la grille). */
+    val maintenant: StateFlow<Instant> = flow {
+        while (true) {
+            val t = conteneur.horloge.instant()
+            emit(t)
+            delay(MINUTE_MS - t.toEpochMilli() % MINUTE_MS)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), conteneur.horloge.instant())
 
     fun choisirVue(vue: Vue) = selection.update { it.copy(vue = vue, joursListe = Vues.JOURS_LISTE) }
 

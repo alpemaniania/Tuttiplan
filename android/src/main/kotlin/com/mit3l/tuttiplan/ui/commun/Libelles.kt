@@ -20,6 +20,10 @@ import java.util.Locale
  */
 class Libelles(private val contexte: Context) {
 
+    private companion object {
+        const val GRAND_TEXTE = 1.3f
+    }
+
     private val locale: Locale get() = contexte.resources.configuration.locales[0]
 
     private fun format(squelette: String): DateTimeFormatter =
@@ -45,8 +49,19 @@ class Libelles(private val contexte: Context) {
     /** En-tête de colonne de la grille : « lun. », « Mon ». */
     fun jourSemaineCourt(date: LocalDate): String = date.format(format("EEE"))
 
+    /** En-tête de colonne quand le texte est très agrandi : « L », « M »… */
+    fun jourSemaineEtroit(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("EEEEE", locale))
+
+    /** En-tête de colonne adapté à la taille du texte (au-delà de 130 %, la forme courte ne tient plus). */
+    fun jourSemaineColonne(date: LocalDate, tailleTexte: Float): String =
+        if (tailleTexte > GRAND_TEXTE) jourSemaineEtroit(date) else jourSemaineCourt(date)
+
     /** Numéro du jour dans la grille : « 10 ». */
     fun numeroJour(date: LocalDate): String = date.format(format("d"))
+
+    /** Repère de la grille horaire : « 14 h » en français, « 2 PM » en anglais (selon le réglage 12/24 h). */
+    fun heureRonde(heure: Int): String =
+        LocalTime.of(heure, 0).format(format(if (DateFormat.is24HourFormat(contexte)) "H" else "ha"))
 
     /** En-tête d'un jour : « mercredi 10 mars ». */
     fun jour(date: LocalDate): String = date.format(format("EEEEdMMMM"))

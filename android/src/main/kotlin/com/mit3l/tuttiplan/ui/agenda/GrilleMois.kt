@@ -1,26 +1,21 @@
 package com.mit3l.tuttiplan.ui.agenda
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -29,11 +24,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mit3l.tuttiplan.R
 import com.mit3l.tuttiplan.core.recurrence.Occurrence
-import com.mit3l.tuttiplan.ui.commun.Couleurs
 import com.mit3l.tuttiplan.ui.commun.Libelles
 import java.time.LocalDate
 
@@ -56,7 +49,7 @@ fun GrilleMois(etat: EtatAgenda, libelles: Libelles, ouvrirJour: (LocalDate) -> 
         Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
             semaines.firstOrNull()?.forEach { jour ->
                 Text(
-                    libelles.jourSemaineCourt(jour),
+                    libelles.jourSemaineColonne(jour, LocalDensity.current.fontScale),
                     style = MaterialTheme.typography.labelMedium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f).padding(vertical = 4.dp),
@@ -93,9 +86,7 @@ private fun CaseJour(
     ouvrir: () -> Unit,
     modifier: Modifier,
 ) {
-    val nomJour = libelles.jour(jour).let { if (estAujourdhui) stringResource(R.string.aujourdhui_prefixe, it) else it }
-    val contenu = if (occurrences.isEmpty()) stringResource(R.string.aucun_evenement) else occurrences.joinToString(", ") { it.evenement.titre }
-    val description = stringResource(R.string.jour_et_evenements, nomJour, contenu)
+    val description = descriptionJour(jour, occurrences, estAujourdhui, libelles)
 
     Column(
         modifier = modifier
@@ -111,35 +102,8 @@ private fun CaseJour(
     ) {
         // Le contenu visible est remplacé, pour TalkBack, par la description de la case.
         Column(Modifier.fillMaxWidth().clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(if (estAujourdhui) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    libelles.numeroJour(jour),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (estAujourdhui) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            occurrences.take(MAX_PAR_CASE).forEach { o ->
-                val fond = Couleurs.agenda(etat.couleurs[o.evenement.calendrierId])
-                Text(
-                    text = o.evenement.titre,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Couleurs.texteSur(fond),
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(fond)
-                        .padding(horizontal = 2.dp),
-                )
-            }
+            NumeroJour(jour, estAujourdhui, libelles, Modifier.align(Alignment.CenterHorizontally))
+            occurrences.take(MAX_PAR_CASE).forEach { o -> Pastille(o, etat) }
             if (occurrences.size > MAX_PAR_CASE) {
                 Text(
                     stringResource(R.string.et_n_autres, occurrences.size - MAX_PAR_CASE),
