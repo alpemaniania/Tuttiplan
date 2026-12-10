@@ -8,6 +8,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
@@ -148,9 +149,12 @@ class AppTuttiplanTest : AppTestBase() {
         val plusLoin = hasText("Show the next 30 days")
         compose.onNodeWithTag(TAG_LISTE).performScrollToNode(plusLoin)
         compose.onNode(plusLoin).performClick()
-        // Les vacances du 19 au 21 avril apparaissent sur chacun des trois jours.
-        compose.onNodeWithTag(TAG_LISTE).performScrollToNode(hasText("Vacances"))
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Vacances")).fetchSemanticsNodes().isNotEmpty() }
+        // Les jours suivants sont lus en arrière-plan : on réessaie de défiler jusqu'aux vacances
+        // (du 19 au 21 avril) tant qu'elles ne sont pas chargées.
+        compose.waitUntil(5_000) {
+            runCatching { compose.onNodeWithTag(TAG_LISTE).performScrollToNode(hasText("Vacances")) }.isSuccess
+        }
+        compose.onAllNodes(hasText("Vacances")).onFirst().assertIsDisplayed()
     }
 
     @Test
