@@ -33,6 +33,14 @@
     <string name="agenda_tronque">Some repeating events are not all shown.</string>
     <string name="chargement">Loading…</string>
     <string name="toute_la_journee">All day</string>
+    <string name="aujourdhui_prefixe">Today, %1$s</string>
+    <string name="jour_et_evenements">%1$s: %2$s</string>
+    <string name="aucun_evenement">no events</string>
+    <string name="et_n_autres">+%1$d</string>
+    <plurals name="voir_plus_loin">
+        <item quantity="one">Show the next day</item>
+        <item quantity="other">Show the next %1$d days</item>
+    </plurals>
 
     <!-- Événement -->
     <string name="evenement_introuvable">This event no longer exists.</string>

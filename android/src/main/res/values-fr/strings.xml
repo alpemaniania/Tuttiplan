@@ -30,6 +30,15 @@
     <string name="agenda_tronque">Certains événements répétés ne sont pas tous affichés.</string>
     <string name="chargement">Chargement…</string>
     <string name="toute_la_journee">Toute la journée</string>
+    <string name="aujourdhui_prefixe">Aujourd\'hui, %1$s</string>
+    <string name="jour_et_evenements">%1$s : %2$s</string>
+    <string name="aucun_evenement">aucun événement</string>
+    <string name="et_n_autres">+%1$d</string>
+    <plurals name="voir_plus_loin">
+        <item quantity="one">Voir le %1$d jour suivant</item>
+        <item quantity="many">Voir les %1$d jours suivants</item>
+        <item quantity="other">Voir les %1$d jours suivants</item>
+    </plurals>
 
     <!-- Événement -->
     <string name="evenement_introuvable">Cet événement n\'existe plus.</string>

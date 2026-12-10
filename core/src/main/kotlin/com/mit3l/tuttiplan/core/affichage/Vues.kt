@@ -30,16 +30,20 @@ data class Plage(val vue: Vue, val reference: LocalDate, val premierJour: LocalD
  */
 object Vues {
 
-    /** Nombre de jours de la vue liste. */
+    /** Nombre de jours de la vue liste au départ (et ajoutés à chaque « voir plus loin »). */
     const val JOURS_LISTE = 30L
+
+    /** La liste ne s'allonge pas au-delà d'un an (le calcul des répétitions reste rapide). */
+    const val JOURS_LISTE_MAX = 366L
 
     /**
      * Plage affichée par [vue] autour de [date].
      *
      * @param debutSemaine premier jour de la semaine, selon la langue et le pays (lundi en
      *   France, dimanche aux États-Unis).
+     * @param joursListe nombre de jours de la vue liste (borné à [JOURS_LISTE_MAX]).
      */
-    fun plage(vue: Vue, date: LocalDate, debutSemaine: DayOfWeek): Plage = when (vue) {
+    fun plage(vue: Vue, date: LocalDate, debutSemaine: DayOfWeek, joursListe: Long = JOURS_LISTE): Plage = when (vue) {
         Vue.JOUR -> Plage(vue, date, date, date)
         Vue.SEMAINE -> {
             val debut = date.with(TemporalAdjusters.previousOrSame(debutSemaine))
@@ -56,7 +60,7 @@ object Vues {
                 dernier.with(TemporalAdjusters.nextOrSame(finSemaine)),
             )
         }
-        Vue.LISTE -> Plage(vue, date, date, date.plusDays(JOURS_LISTE - 1))
+        Vue.LISTE -> Plage(vue, date, date, date.plusDays(joursListe.coerceIn(1, JOURS_LISTE_MAX) - 1))
     }
 
     /** Date de référence après un appui sur « suivant » ([sens] = 1) ou « précédent » ([sens] = -1). */

@@ -51,6 +51,8 @@ class VuesTest {
         val p = Vues.plage(Vue.LISTE, d("2027-03-10"), lundi)
         assertEquals(d("2027-04-08"), p.dernierJour)
         assertEquals(30, p.jours.size)
+        assertEquals(60, Vues.plage(Vue.LISTE, d("2027-03-10"), lundi, joursListe = 60).jours.size)
+        assertEquals(366, Vues.plage(Vue.LISTE, d("2027-03-10"), lundi, joursListe = 10_000).jours.size)
     }
 
     @Test

@@ -42,6 +42,12 @@ class Libelles(private val contexte: Context) {
         return DateUtils.formatDateRange(contexte, debut, fin, options)
     }
 
+    /** En-tête de colonne de la grille : « lun. », « Mon ». */
+    fun jourSemaineCourt(date: LocalDate): String = date.format(format("EEE"))
+
+    /** Numéro du jour dans la grille : « 10 ». */
+    fun numeroJour(date: LocalDate): String = date.format(format("d"))
+
     /** En-tête d'un jour : « mercredi 10 mars ». */
     fun jour(date: LocalDate): String = date.format(format("EEEEdMMMM"))
 
