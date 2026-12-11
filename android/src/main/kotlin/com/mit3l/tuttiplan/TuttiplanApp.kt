@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import com.mit3l.tuttiplan.donnees.BaseTuttiplan
 import com.mit3l.tuttiplan.donnees.DepotAgenda
+import com.mit3l.tuttiplan.donnees.DepotReglages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,7 +14,7 @@ import java.time.ZoneId
 /** Point de départ de l'app : crée le [Conteneur] une seule fois pour tous les écrans. */
 class TuttiplanApp : Application() {
 
-    val conteneur: Conteneur by lazy { Conteneur(DepotAgenda(BaseTuttiplan.ouvrir(this))) }
+    val conteneur: Conteneur by lazy { Conteneur(DepotAgenda(BaseTuttiplan.ouvrir(this)), DepotReglages.ouvrir(this)) }
 
     /** Tâches de fond liées à la vie de l'app (pas à un écran). */
     private val portee = CoroutineScope(SupervisorJob() + Dispatchers.Default)

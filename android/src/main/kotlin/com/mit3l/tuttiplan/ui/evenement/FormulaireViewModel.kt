@@ -68,7 +68,9 @@ class FormulaireViewModel(private val conteneur: Conteneur, private val cle: Nav
         val calendriers = depot.calendriers().first()
         when (cle) {
             is EcranNouvelEvenement -> {
-                val calendrier = calendriers.firstOrNull() ?: return EtatFormulaire.Introuvable
+                // L'agenda choisi dans les réglages, sinon le premier.
+                val parDefaut = conteneur.reglages.reglages.first().agendaParDefaut
+                val calendrier = calendriers.firstOrNull { it.id == parDefaut } ?: calendriers.firstOrNull() ?: return EtatFormulaire.Introuvable
                 val maintenant = ZonedDateTime.now(conteneur.horloge.withZone(conteneur.fuseau()))
                 val brouillon = Brouillon.nouveau(LocalDate.parse(cle.date), cle.heure?.let(LocalTime::parse), calendrier.id, maintenant)
                 EtatFormulaire.Pret(brouillon, Cible.Nouvel, calendriers)

@@ -25,7 +25,7 @@
 | Agendas Google sur le web | Les afficher dans le navigateur | **Ton navigateur seulement**. Le jeton Google dure une heure et n'est jamais envoyé au serveur | Durée de la session |
 | Texte des notifications, du presse-papiers ou partagé | Détecter un événement | **Mémoire du téléphone**, effacé aussitôt après l'analyse | Quelques millisecondes |
 | Suggestions : date, heure, lieu, titre extraits | Te proposer « Ajouter au planning » | Ton téléphone seulement | **7 jours au plus** |
-| Préférences : thème, sources activées, apps autorisées | Respecter tes choix | Ton téléphone | Jusqu'à la désinstallation |
+| Préférences : thème, agendas affichés, sources activées, apps autorisées | Respecter tes choix | Ton téléphone | Jusqu'à la désinstallation |
 | Rapports de plantage (**seulement si tu les actives**) | Corriger les bugs | Serveur GlitchTip hébergé par le projet | 90 jours |
 | Journaux techniques : adresse IP, date, requête | Sécurité, diagnostic | Serveur | 30 jours |
 | Mails transférés à l'adresse de transfert (jalon 10) | Détecter un événement | Serveur, le temps de l'analyse | **Supprimés aussitôt après** |
@@ -60,7 +60,7 @@
 - **Connexion** : gérée par Zitadel. Tuttiplan ne voit jamais ton mot de passe. Passkeys et double authentification disponibles.
 - **Liens d'invitation et d'abonnement** : longs, aléatoires et révocables. Le serveur n'en garde qu'une empreinte, pas le lien lui-même.
 - **Sauvegardes** : conservées au plus 2 mois, puis détruites.
-- **Sur ton téléphone** : l'agenda est dans une base privée à l'app. Il n'est **jamais** copié dans la sauvegarde cloud de Google. Il peut seulement être transféré directement vers ton nouveau téléphone (câble ou Wi-Fi, Android 12 et plus).
+- **Sur ton téléphone** : l'agenda et tes préférences sont dans des fichiers privés à l'app. Ils ne sont **jamais** copiés dans la sauvegarde cloud de Google. Ils peuvent seulement être transférés directement vers ton nouveau téléphone (câble ou Wi-Fi, Android 12 et plus).
 - **Accès administrateur** : par clé SSH, à travers deux pare-feu. Toute opération est journalisée.
 
 ## 6. Tes droits

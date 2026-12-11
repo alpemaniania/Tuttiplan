@@ -63,7 +63,9 @@ import com.mit3l.tuttiplan.core.modele.Categorie
 import com.mit3l.tuttiplan.core.modele.ErreurValidation
 import com.mit3l.tuttiplan.core.modele.Rappel
 import com.mit3l.tuttiplan.ui.commun.Couleurs
+import com.mit3l.tuttiplan.ui.commun.ChampChoix
 import com.mit3l.tuttiplan.ui.commun.Libelles
+import com.mit3l.tuttiplan.ui.commun.MessageErreur
 import java.time.Duration
 
 const val TAG_CHAMP_TITRE = "champ-titre"
@@ -249,37 +251,6 @@ private fun Formulaire(etat: EtatFormulaire.Pret, libelles: Libelles, modifier: 
 }
 
 /** Message d'erreur annoncé par TalkBack dès qu'il apparaît. */
-@Composable
-private fun MessageErreur(texte: String) {
-    Text(
-        texte,
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.semantics {
-            liveRegion = LiveRegionMode.Polite
-            error(texte)
-        },
-    )
-}
-
-/**
- * Champ qui ouvre un choix (date, heure, répétition…) : l'étiquette en petit, la valeur dessous.
- * TalkBack lit « Début, mer. 10 mars 2027, bouton ».
- */
-@Composable
-fun ChampChoix(etiquette: String, valeur: String, modifier: Modifier = Modifier, ouvrir: () -> Unit) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
-            .clickable(role = Role.Button, onClick = ouvrir)
-            .padding(vertical = 8.dp, horizontal = 4.dp),
-    ) {
-        Text(etiquette, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(valeur, style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
 @Composable
 private fun LigneDateHeure(etiquette: String, date: String, heure: String?, choisirDate: () -> Unit, choisirHeure: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

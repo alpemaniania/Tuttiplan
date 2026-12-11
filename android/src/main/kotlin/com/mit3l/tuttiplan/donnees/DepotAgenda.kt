@@ -54,6 +54,9 @@ class DepotAgenda(private val base: BaseTuttiplan) {
 
     suspend fun enregistrerCalendrier(calendrier: Calendrier) = calendriers.enregistrer(Mappeurs.versEntite(calendrier))
 
+    /** Nombre d'événements de l'agenda [id] (une série compte pour un), pour prévenir avant de le supprimer. */
+    suspend fun nombreEvenements(id: UUID): Int = evenements.nombreDansCalendrier(id.toString())
+
     /** Supprime un calendrier et tous ses événements. */
     suspend fun supprimerCalendrier(id: UUID) = calendriers.supprimer(id.toString())
 

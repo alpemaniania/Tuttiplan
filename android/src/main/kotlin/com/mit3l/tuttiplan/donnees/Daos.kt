@@ -57,6 +57,10 @@ interface EvenementDao {
     @Query("SELECT * FROM evenement WHERE id = :id")
     suspend fun parId(id: String): EvenementEntite?
 
+    /** Nombre d'événements (séries comptées une fois) d'un calendrier, supprimés exclus. */
+    @Query("SELECT COUNT(*) FROM evenement WHERE calendrierId = :calendrierId AND supprime = 0 AND recurrenceId IS NULL")
+    suspend fun nombreDansCalendrier(calendrierId: String): Int
+
     /** Une série et ses occurrences modifiées (même uid), supprimées comprises. */
     @Query("SELECT * FROM evenement WHERE uid = :uid AND calendrierId = :calendrierId")
     suspend fun parUid(uid: String, calendrierId: String): List<EvenementEntite>

@@ -74,13 +74,19 @@ class AgendaViewModel(private val conteneur: Conteneur) : ViewModel() {
         .flatMapLatest { s ->
             val plage = plage(s)
             val fuseau = conteneur.fuseau()
-            combine(conteneur.depot.occurrences(plage.periode(fuseau), fuseau), conteneur.depot.calendriers()) { resultat, calendriers ->
-                val parJour = Agencement.parJour(resultat.occurrences, plage.jours, fuseau)
+            combine(
+                conteneur.depot.occurrences(plage.periode(fuseau), fuseau),
+                conteneur.depot.calendriers(),
+                conteneur.reglages.reglages,
+            ) { resultat, calendriers, reglages ->
+                // Les agendas masqués dans « Agendas » ne sont pas affichés.
+                val occurrences = resultat.occurrences.filterNot { it.evenement.calendrierId in reglages.agendasMasques }
+                val parJour = Agencement.parJour(occurrences, plage.jours, fuseau)
                 EtatAgenda(
                     plage = plage,
                     aujourdhui = aujourdhui(),
                     fuseau = fuseau,
-                    occurrences = resultat.occurrences,
+                    occurrences = occurrences,
                     parJour = parJour,
                     placement = if (plage.vue == Vue.JOUR || plage.vue == Vue.SEMAINE) {
                         parJour.mapValues { (jour, occurrences) -> PlacementHoraire.jour(occurrences, jour, fuseau) }
