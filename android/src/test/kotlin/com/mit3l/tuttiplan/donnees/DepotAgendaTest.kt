@@ -1,6 +1,7 @@
 package com.mit3l.tuttiplan.donnees
 
 import androidx.test.core.app.ApplicationProvider
+import com.mit3l.tuttiplan.core.edition.Cible
 import com.mit3l.tuttiplan.core.modele.Calendrier
 import com.mit3l.tuttiplan.core.modele.Categorie
 import com.mit3l.tuttiplan.core.modele.Evenement
@@ -146,6 +147,25 @@ class DepotAgendaTest {
 
         assertEquals("Orchestre", depot.evenement(serie.id)!!.titre)
         assertEquals(setOf(serie.id, exception.id), depot.serieEtExceptions("serie", perso.id).map { it.id }.toSet())
+    }
+
+    @Test
+    fun `cible - evenement simple, occurrence de serie, occurrence orpheline, evenement supprime`() = runTest {
+        val simple = evt("Dentiste", h("2027-03-10T09:00"), h("2027-03-10T09:30"))
+        val serie = evt("Répétition", h("2027-03-02T19:00"), h("2027-03-02T21:00"), rrule = "FREQ=WEEKLY;BYDAY=TU", uid = "repet")
+        val exception = evt("Répétition", h("2027-03-09T20:00"), h("2027-03-09T22:00"), uid = "repet", recurrenceId = h("2027-03-09T19:00"))
+        val orpheline = evt("Seule", h("2027-03-11T20:00"), h("2027-03-11T22:00"), uid = "perdue", recurrenceId = h("2027-03-11T19:00"))
+        val supprime = evt("Annulé", h("2027-03-12T09:00"), h("2027-03-12T10:00"), supprime = true)
+        depot.enregistrer(listOf(simple, serie, exception, orpheline, supprime))
+
+        assertEquals(Cible.Simple(simple), depot.cible(simple.id, simple.debut, simple.fin, simple.debut))
+        val dansSerie = depot.cible(exception.id, exception.debut, exception.fin, h("2027-03-09T19:00")) as Cible.DansUneSerie
+        assertEquals(serie, dansSerie.serie)
+        assertEquals(listOf(exception), dansSerie.exceptions)
+        assertEquals(h("2027-03-09T19:00"), dansSerie.occurrence.dateOrigine)
+        assertEquals(Cible.Simple(orpheline), depot.cible(orpheline.id, orpheline.debut, orpheline.fin, orpheline.debut))
+        assertNull(depot.cible(supprime.id, supprime.debut, supprime.fin, supprime.debut))
+        assertNull(depot.cible(UUID.randomUUID(), simple.debut, simple.fin, simple.debut))
     }
 
     @Test

@@ -2,9 +2,12 @@ package com.mit3l.tuttiplan.donnees
 
 import android.util.Log
 import androidx.room3.withWriteTransaction
+import com.mit3l.tuttiplan.core.edition.Cible
 import com.mit3l.tuttiplan.core.modele.Calendrier
 import com.mit3l.tuttiplan.core.modele.Evenement
 import com.mit3l.tuttiplan.core.modele.Fournisseur
+import com.mit3l.tuttiplan.core.modele.Moment
+import com.mit3l.tuttiplan.core.recurrence.Occurrence
 import com.mit3l.tuttiplan.core.recurrence.Occurrences
 import com.mit3l.tuttiplan.core.recurrence.Periode
 import com.mit3l.tuttiplan.core.recurrence.ResultatOccurrences
@@ -80,6 +83,19 @@ class DepotAgenda(private val base: BaseTuttiplan) {
     /** Une série et ses occurrences modifiées (pour [com.mit3l.tuttiplan.core.edition.EditionSerie]). */
     suspend fun serieEtExceptions(uid: String, calendrierId: UUID): List<Evenement> =
         evenements.parUid(uid, calendrierId.toString()).mapNotNull(::evenementOuNull)
+
+    /**
+     * Ce que l'on modifie ou supprime quand on touche l'occurrence [debut]–[fin] de l'événement
+     * [id] : un événement simple, ou une occurrence avec sa série. Null s'il n'existe plus.
+     * Une occurrence modifiée dont la série a disparu est traitée comme un événement simple.
+     */
+    suspend fun cible(id: UUID, debut: Moment, fin: Moment, dateOrigine: Moment): Cible? {
+        val e = evenement(id)?.takeUnless { it.supprime } ?: return null
+        if (!e.estSerie && !e.estException) return Cible.Simple(e)
+        val famille = serieEtExceptions(e.uid, e.calendrierId).filterNot { it.supprime }
+        val serie = famille.firstOrNull { it.estSerie } ?: return Cible.Simple(e)
+        return Cible.DansUneSerie(serie, famille.filter { it.estException }, Occurrence(e, debut, fin, dateOrigine))
+    }
 
     /**
      * Enregistre des événements créés ou modifiés, tous ou aucun. Une suppression est un

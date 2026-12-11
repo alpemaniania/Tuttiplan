@@ -31,7 +31,6 @@
     <string name="agenda_vide">Nothing planned for this period.</string>
     <string name="agenda_erreur">The calendar could not be loaded.</string>
     <string name="agenda_tronque">Some repeating events are not all shown.</string>
-    <string name="chargement">Loading…</string>
     <string name="toute_la_journee">All day</string>
     <string name="aujourdhui_prefixe">Today, %1$s</string>
     <string name="jour_et_evenements">%1$s: %2$s</string>
@@ -44,5 +43,127 @@
 
     <!-- Événement -->
     <string name="evenement_introuvable">This event no longer exists.</string>
-    <string name="evenement_repete">Repeats</string>
+    <string name="suppression_impossible">The event could not be deleted.</string>
+
+    <!-- Formulaire d'événement -->
+    <string name="formulaire_modifier">Edit event</string>
+    <string name="action_enregistrer">Save</string>
+    <string name="action_annuler">Cancel</string>
+    <string name="action_fermer">Close</string>
+    <string name="action_modifier">Edit</string>
+    <string name="action_supprimer">Delete</string>
+    <string name="action_ok">OK</string>
+    <string name="champ_titre">Title</string>
+    <string name="champ_debut">Starts</string>
+    <string name="champ_fin">Ends</string>
+    <string name="champ_fuseau">Time zone</string>
+    <string name="champ_repetition">Repeat</string>
+    <string name="champ_rappels">Reminders</string>
+    <string name="champ_lieu">Location</string>
+    <string name="champ_agenda">Calendar</string>
+    <string name="champ_categorie">Category</string>
+    <string name="champ_description">Description</string>
+    <string name="choisir_heure">Choose a time</string>
+    <string name="enregistrement_impossible">The event could not be saved.</string>
+    <string name="abandonner_titre">Discard changes?</string>
+    <string name="abandonner_texte">Your changes to this event will be lost.</string>
+    <string name="action_abandonner">Discard</string>
+    <string name="action_continuer">Keep editing</string>
+
+    <!-- Erreurs du formulaire -->
+    <string name="erreur_titre_vide">Enter a title.</string>
+    <string name="erreur_titre_trop_long">The title is too long.</string>
+    <string name="erreur_lieu_trop_long">The location is too long.</string>
+    <string name="erreur_description_trop_longue">The description is too long.</string>
+    <string name="erreur_fin_avant_debut">The end is before the start.</string>
+    <string name="erreur_fin_repetition">The repetition ends before the event starts.</string>
+    <string name="erreur_aucun_jour">Choose at least one day.</string>
+    <string name="erreur_trop_de_rappels">At most 5 reminders.</string>
+
+    <!-- Catégories -->
+    <string name="categorie_aucune">None</string>
+    <string name="categorie_perso">Personal</string>
+    <string name="categorie_travail">Work</string>
+    <string name="categorie_famille">Family</string>
+    <string name="categorie_sport">Sport</string>
+    <string name="categorie_musique">Music</string>
+    <string name="categorie_sante">Health</string>
+    <string name="categorie_autre">Other</string>
+
+    <!-- Fuseaux horaires -->
+    <string name="fuseau_rechercher">Search a time zone</string>
+    <string name="fuseau_aucun_resultat">No time zone found.</string>
+
+    <!-- Répétition -->
+    <string name="repetition_aucune">Does not repeat</string>
+    <string name="repetition_personnalisee">Custom (from another calendar)</string>
+    <string name="repetition_chaque_jour">Every day</string>
+    <string name="repetition_chaque_semaine">Every week</string>
+    <string name="repetition_chaque_mois">Every month</string>
+    <string name="repetition_chaque_annee">Every year</string>
+    <plurals name="repetition_tous_les_n_jours">
+        <item quantity="one">Every %1$d day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+    <plurals name="repetition_toutes_les_n_semaines">
+        <item quantity="one">Every %1$d week</item>
+        <item quantity="other">Every %1$d weeks</item>
+    </plurals>
+    <plurals name="repetition_tous_les_n_mois">
+        <item quantity="one">Every %1$d month</item>
+        <item quantity="other">Every %1$d months</item>
+    </plurals>
+    <plurals name="repetition_tous_les_n_ans">
+        <item quantity="one">Every %1$d year</item>
+        <item quantity="other">Every %1$d years</item>
+    </plurals>
+    <string name="repetition_avec_jours">%1$s on %2$s</string>
+    <string name="repetition_jusqu_au">%1$s, until %2$s</string>
+    <plurals name="repetition_n_fois">
+        <item quantity="one">%1$s, %2$d time</item>
+        <item quantity="other">%1$s, %2$d times</item>
+    </plurals>
+    <string name="repetition_intervalle">Every how many</string>
+    <string name="repetition_jours">On</string>
+    <string name="repetition_fin">Ends</string>
+    <string name="repetition_fin_jamais">Never</string>
+    <string name="repetition_fin_date">On a date</string>
+    <string name="repetition_fin_fois">After a number of times</string>
+    <string name="repetition_nombre_de_fois">Number of times</string>
+
+    <!-- Rappels -->
+    <string name="rappel_au_debut">At the start</string>
+    <plurals name="rappel_minutes_avant">
+        <item quantity="one">%1$d minute before</item>
+        <item quantity="other">%1$d minutes before</item>
+    </plurals>
+    <plurals name="rappel_heures_avant">
+        <item quantity="one">%1$d hour before</item>
+        <item quantity="other">%1$d hours before</item>
+    </plurals>
+    <plurals name="rappel_jours_avant">
+        <item quantity="one">%1$d day before</item>
+        <item quantity="other">%1$d days before</item>
+    </plurals>
+    <plurals name="rappel_semaines_avant">
+        <item quantity="one">%1$d week before</item>
+        <item quantity="other">%1$d weeks before</item>
+    </plurals>
+    <string name="rappel_jour_meme">On the day at %1$s</string>
+    <string name="rappel_veille">The day before at %1$s</string>
+    <plurals name="rappel_jours_avant_a">
+        <item quantity="one">%1$d day before at %2$s</item>
+        <item quantity="other">%1$d days before at %2$s</item>
+    </plurals>
+    <string name="rappel_aucun">No reminder</string>
+    <string name="action_ajouter_rappel">Add a reminder</string>
+    <string name="action_retirer_rappel">Remove the reminder: %1$s</string>
+
+    <!-- Séries : modifier ou supprimer -->
+    <string name="portee_titre_modifier">Edit a repeating event</string>
+    <string name="portee_titre_supprimer">Delete a repeating event</string>
+    <string name="portee_cette_occurrence">This event</string>
+    <string name="portee_suivantes">This and following events</string>
+    <string name="portee_toute_la_serie">All events</string>
+    <string name="supprimer_titre">Delete this event?</string>
 </resources>

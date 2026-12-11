@@ -21,6 +21,10 @@ data class EcranEvenement(val id: String, val debut: String, val fin: String, va
 @Serializable
 data class EcranNouvelEvenement(val date: String, val heure: String? = null) : NavKey
 
+/** Modification de l'occurrence affichée par [EcranEvenement] (mêmes informations). */
+@Serializable
+data class EcranModifierEvenement(val id: String, val debut: String, val fin: String, val dateOrigine: String) : NavKey
+
 @Serializable
 data object EcranAgendas : NavKey
 
