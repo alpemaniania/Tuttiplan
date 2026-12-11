@@ -24,6 +24,8 @@ enum class ErreurValidation {
     DELAI_RELANCE_NEGATIF,
     RAPPEL_INVALIDE,
     TROP_DE_RAPPELS,
+    FIN_REPETITION_AVANT_DEBUT,
+    AUCUN_JOUR_DE_REPETITION,
 }
 
 /** Donnée refusée : [erreur] dit pourquoi, pour afficher un message traduit. */

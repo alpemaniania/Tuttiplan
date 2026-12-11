@@ -33,6 +33,7 @@ import com.mit3l.tuttiplan.ui.agenda.TAG_LISTE
 import com.mit3l.tuttiplan.ui.agenda.TAG_MAINTENANT
 import com.mit3l.tuttiplan.ui.agenda.TAG_TITRE
 import com.mit3l.tuttiplan.ui.agenda.tagColonne
+import com.mit3l.tuttiplan.ui.evenement.TAG_CHAMP_TITRE
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -186,7 +187,10 @@ class AppTuttiplanTest : AppTestBase() {
         val cache = noeud.boundsInRoot.top - noeud.positionInRoot.y
         val y = with(compose.density) { (48.dp * 10.5f).toPx() } - cache
         colonne.performTouchInput { click(Offset(centerX, y)) }
-        compose.onNodeWithText("Coming soon.").assertIsDisplayed()
+        // Formulaire ouvert sur ce créneau : début à 10 h.
+        compose.waitUntilAtLeastOneExists(hasText("Save"), 5_000)
+        compose.onNodeWithTag(TAG_CHAMP_TITRE).assertIsDisplayed()
+        assertTrue(compose.onAllNodes(hasText("10:00", substring = true)).fetchSemanticsNodes().isNotEmpty())
     }
 
     private fun choisirVue(nom: String) {
@@ -244,8 +248,8 @@ class AppTuttiplanTest : AppTestBase() {
     @Test
     fun `boutons nouvel evenement, agendas et reglages`() {
         compose.onNodeWithContentDescription("New event").performClick()
-        compose.onNodeWithText("Coming soon.").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Save"), 5_000)
+        compose.onNodeWithContentDescription("Close").performClick()
 
         compose.onNodeWithContentDescription("More options").performClick()
         compose.onNodeWithText("Settings").performClick()

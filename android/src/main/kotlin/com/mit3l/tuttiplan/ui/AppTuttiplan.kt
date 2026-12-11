@@ -14,6 +14,9 @@ import com.mit3l.tuttiplan.ui.agenda.AgendaViewModel
 import com.mit3l.tuttiplan.ui.agenda.EcranAgendaUi
 import com.mit3l.tuttiplan.ui.commun.EcranBientot
 import com.mit3l.tuttiplan.ui.evenement.EcranEvenementUi
+import com.mit3l.tuttiplan.ui.evenement.EcranFormulaireUi
+import com.mit3l.tuttiplan.ui.evenement.EvenementViewModel
+import com.mit3l.tuttiplan.ui.evenement.FormulaireViewModel
 import com.mit3l.tuttiplan.ui.theme.TuttiplanTheme
 
 /**
@@ -27,6 +30,8 @@ fun AppTuttiplan(conteneur: Conteneur) {
     TuttiplanTheme {
         val pile = rememberNavBackStack(EcranAgenda)
         val retour: () -> Unit = { if (pile.size > 1) pile.removeAt(pile.lastIndex) }
+        // Après un enregistrement ou une suppression : retour à l'agenda, qui se met à jour seul.
+        val revenirAgenda: () -> Unit = { while (pile.size > 1) pile.removeAt(pile.lastIndex) }
 
         NavDisplay(
             backStack = pile,
@@ -42,8 +47,21 @@ fun AppTuttiplan(conteneur: Conteneur) {
                         ouvrir = { pile.add(it) },
                     )
                 }
-                entry<EcranEvenement> { cle -> EcranEvenementUi(cle, conteneur, retour) }
-                entry<EcranNouvelEvenement> { EcranBientot(stringResource(R.string.action_nouvel_evenement), retour) }
+                entry<EcranEvenement> { cle ->
+                    EcranEvenementUi(
+                        viewModel = viewModel { EvenementViewModel(conteneur, cle) },
+                        fuseau = conteneur.fuseau(),
+                        retour = retour,
+                        modifier = { pile.add(EcranModifierEvenement(cle.id, cle.debut, cle.fin, cle.dateOrigine)) },
+                        termine = revenirAgenda,
+                    )
+                }
+                entry<EcranNouvelEvenement> { cle ->
+                    EcranFormulaireUi(viewModel { FormulaireViewModel(conteneur, cle) }, fermer = retour, termine = revenirAgenda)
+                }
+                entry<EcranModifierEvenement> { cle ->
+                    EcranFormulaireUi(viewModel { FormulaireViewModel(conteneur, cle) }, fermer = retour, termine = revenirAgenda)
+                }
                 entry<EcranAgendas> { EcranBientot(stringResource(R.string.ecran_agendas), retour) }
                 entry<EcranReglages> { EcranBientot(stringResource(R.string.ecran_reglages), retour) }
             },
