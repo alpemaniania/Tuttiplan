@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import com.mit3l.tuttiplan.R
 
 /** Barre du haut avec un bouton retour (flèche inversée automatiquement en arabe, hébreu…). */
@@ -17,7 +18,7 @@ import com.mit3l.tuttiplan.R
 @Composable
 fun BarreAvecRetour(titre: String, retour: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
-        title = { Text(titre) },
+        title = { Text(titre, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
             IconButton(onClick = retour) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_retour))

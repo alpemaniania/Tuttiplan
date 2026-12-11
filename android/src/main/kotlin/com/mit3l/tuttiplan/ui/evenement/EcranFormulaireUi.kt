@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mit3l.tuttiplan.R
@@ -121,7 +122,13 @@ fun EcranFormulaireUi(viewModel: FormulaireViewModel, fermer: () -> Unit, termin
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (pret?.creation == false) R.string.formulaire_modifier else R.string.action_nouvel_evenement)) },
+                title = {
+                    Text(
+                        stringResource(if (pret?.creation == false) R.string.formulaire_modifier else R.string.action_nouvel_evenement),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = quitter) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_fermer)) }
                 },
