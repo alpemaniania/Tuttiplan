@@ -44,6 +44,12 @@ sealed interface EtatFormulaire {
         val enCours: Boolean = false,
         val echec: Boolean = false,
         val termine: Boolean = false,
+        /**
+         * Avant de quitter, demander l'autorisation d'afficher des notifications : premier
+         * événement avec un rappel et notifications pas encore autorisées. Demandé une seule
+         * fois ; ensuite, un bandeau dans l'agenda propose de les activer.
+         */
+        val demanderNotifications: Boolean = false,
     ) : EtatFormulaire {
         val creation: Boolean get() = cible == Cible.Nouvel
         val erreurs: Set<ErreurValidation> get() = if (montrerErreurs) brouillon.erreurs() else emptySet()
@@ -126,13 +132,22 @@ class FormulaireViewModel(private val conteneur: Conteneur, private val cle: Nav
             runCatching {
                 val aEcrire = Enregistrement.enregistrer(pret.brouillon, pret.cible, portee, conteneur.horloge.instant())
                 conteneur.depot.enregistrer(aEcrire)
+                demanderNotifications(pret.brouillon)
             }
-                .onSuccess { majPret { it.copy(enCours = false, termine = true) } }
+                .onSuccess { demander -> majPret { it.copy(enCours = false, termine = true, demanderNotifications = demander) } }
                 .onFailure { e ->
                     Log.e(TAG, "Enregistrement impossible", e)
                     majPret { it.copy(enCours = false, echec = true) }
                 }
         }
+    }
+
+    private suspend fun demanderNotifications(b: Brouillon): Boolean {
+        val demander = b.rappels.isNotEmpty() &&
+            !conteneur.notificationsAutorisees() &&
+            !conteneur.reglages.reglages.first().notificationsDemandees
+        if (demander) conteneur.reglages.noterNotificationsDemandees()
+        return demander
     }
 
     private companion object {

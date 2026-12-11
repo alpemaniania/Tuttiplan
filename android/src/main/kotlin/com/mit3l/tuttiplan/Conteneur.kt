@@ -18,6 +18,8 @@ import java.util.Locale
  * @property horloge heure actuelle (fixe dans les tests).
  * @property fuseau fuseau de l'appareil, relu à chaque fois : il change quand on voyage.
  * @property debutSemaine premier jour de la semaine selon la langue et le pays.
+ * @property notificationsAutorisees l'app peut afficher des notifications (relu à chaque fois :
+ *   l'utilisateur peut le changer dans les réglages d'Android).
  */
 class Conteneur(
     val depot: DepotAgenda,
@@ -25,4 +27,5 @@ class Conteneur(
     val horloge: Clock = Clock.systemUTC(),
     val fuseau: () -> ZoneId = ZoneId::systemDefault,
     val debutSemaine: () -> DayOfWeek = { WeekFields.of(Locale.getDefault()).firstDayOfWeek },
+    val notificationsAutorisees: () -> Boolean = { true },
 )

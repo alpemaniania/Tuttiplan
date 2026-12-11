@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -49,6 +50,11 @@ data class EtatAgenda(
     /** La limite de sécurité du calcul des répétitions a été atteinte. */
     val tronque: Boolean = false,
     val erreur: Boolean = false,
+    /**
+     * L'autorisation des notifications a été demandée et le bandeau n'a pas été fermé :
+     * si les notifications sont coupées, l'écran propose de les activer.
+     */
+    val proposerNotifications: Boolean = false,
 ) {
     /** La liste peut encore s'allonger (« voir plus loin »). */
     val peutVoirPlusLoin: Boolean get() = plage.vue == Vue.LISTE && plage.jours.size < Vues.JOURS_LISTE_MAX
@@ -96,6 +102,7 @@ class AgendaViewModel(private val conteneur: Conteneur) : ViewModel() {
                     couleurs = calendriers.associate { it.id to it.couleur },
                     chargement = false,
                     tronque = resultat.tronque,
+                    proposerNotifications = reglages.notificationsDemandees && !reglages.bandeauNotificationsMasque,
                 )
             }
                 .onStart { emit(EtatAgenda(plage, aujourdhui(), fuseau)) }
@@ -116,6 +123,16 @@ class AgendaViewModel(private val conteneur: Conteneur) : ViewModel() {
             delay(MINUTE_MS - t.toEpochMilli() % MINUTE_MS)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), conteneur.horloge.instant())
+
+    /** Relu à chaque retour sur l'écran : l'utilisateur a pu changer le réglage dans Android. */
+    fun notificationsAutorisees(): Boolean = conteneur.notificationsAutorisees()
+
+    fun masquerBandeauNotifications() {
+        viewModelScope.launch {
+            runCatching { conteneur.reglages.masquerBandeauNotifications() }
+                .onFailure { Log.e("AgendaViewModel", "Réglage non enregistré", it) }
+        }
+    }
 
     fun choisirVue(vue: Vue) = selection.update { it.copy(vue = vue, joursListe = Vues.JOURS_LISTE) }
 

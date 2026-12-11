@@ -220,4 +220,10 @@
     <string name="section_agenda">Agenda</string>
     <string name="agenda_nouveaux_evenements">Agenda des nouveaux événements</string>
     <string name="reglage_non_enregistre">Le réglage n\'a pas pu être enregistré.</string>
+
+    <!-- Rappels -->
+    <string name="canal_rappels">Rappels</string>
+    <string name="canal_rappels_description">Notifications avant vos événements.</string>
+    <string name="notifications_coupees">Notifications coupées : les rappels ne s\'afficheront pas.</string>
+    <string name="action_activer">Activer</string>
 </resources>

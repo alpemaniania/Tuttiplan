@@ -3,6 +3,7 @@ package com.mit3l.tuttiplan.ui
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -24,6 +25,7 @@ import com.mit3l.tuttiplan.ui.evenement.FormulaireViewModel
 import com.mit3l.tuttiplan.ui.reglages.EcranReglagesUi
 import com.mit3l.tuttiplan.ui.reglages.ReglagesViewModel
 import com.mit3l.tuttiplan.ui.theme.TuttiplanTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * L'app entière : thème (choisi dans les réglages) + navigation entre écrans.
@@ -32,7 +34,11 @@ import com.mit3l.tuttiplan.ui.theme.TuttiplanTheme
  * Chaque écran a ses propres ViewModel, détruits quand on le quitte.
  */
 @Composable
-fun AppTuttiplan(conteneur: Conteneur, barresSysteme: (sombre: Boolean) -> Unit = {}) {
+fun AppTuttiplan(
+    conteneur: Conteneur,
+    aOuvrir: MutableStateFlow<EcranEvenement?> = MutableStateFlow(null),
+    barresSysteme: (sombre: Boolean) -> Unit = {},
+) {
     // Avant la lecture des réglages (quelques millisecondes) : thème du téléphone.
     val reglages = conteneur.reglages.reglages.collectAsStateWithLifecycle(initialValue = null).value ?: Reglages()
     val sombre = when (reglages.theme) {
@@ -47,6 +53,15 @@ fun AppTuttiplan(conteneur: Conteneur, barresSysteme: (sombre: Boolean) -> Unit 
         val retour: () -> Unit = { if (pile.size > 1) pile.removeAt(pile.lastIndex) }
         // Après un enregistrement ou une suppression : retour à l'agenda, qui se met à jour seul.
         val revenirAgenda: () -> Unit = { while (pile.size > 1) pile.removeAt(pile.lastIndex) }
+        // Notification de rappel touchée : détail de l'événement, par-dessus l'agenda.
+        val evenement by aOuvrir.collectAsStateWithLifecycle()
+        LaunchedEffect(evenement) {
+            evenement?.let {
+                revenirAgenda()
+                pile.add(it)
+                aOuvrir.value = null
+            }
+        }
 
         NavDisplay(
             backStack = pile,
