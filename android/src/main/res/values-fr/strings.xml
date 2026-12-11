@@ -22,7 +22,6 @@
     <!-- Écrans -->
     <string name="ecran_agendas">Agendas</string>
     <string name="ecran_reglages">Réglages</string>
-    <string name="bientot">Bientôt disponible.</string>
 
     <!-- Agenda -->
     <string name="agenda_vide">Rien de prévu sur cette période.</string>
@@ -174,4 +173,51 @@
     <string name="portee_suivantes">Cet événement et les suivants</string>
     <string name="portee_toute_la_serie">Tous les événements</string>
     <string name="supprimer_titre">Supprimer cet événement ?</string>
+
+    <!-- Agendas -->
+    <string name="action_nouvel_agenda">Nouvel agenda</string>
+    <string name="agenda_modifier">Modifier l\'agenda</string>
+    <string name="champ_nom">Nom</string>
+    <string name="champ_couleur">Couleur</string>
+    <string name="agenda_par_defaut_marque">Par défaut pour les nouveaux événements</string>
+    <string name="afficher_agenda">Afficher %1$s</string>
+    <string name="action_supprimer_agenda">Supprimer l\'agenda</string>
+    <string name="dernier_agenda">Il faut garder au moins un agenda.</string>
+    <string name="supprimer_agenda_titre">Supprimer « %1$s » ?</string>
+    <string name="supprimer_agenda_vide">Il ne contient aucun événement.</string>
+    <plurals name="supprimer_agenda_evenements">
+        <item quantity="one">%1$d événement sera aussi supprimé.</item>
+        <item quantity="many">Ses %1$d événements seront aussi supprimés.</item>
+        <item quantity="other">Ses %1$d événements seront aussi supprimés.</item>
+    </plurals>
+    <string name="agenda_ecriture_impossible">La modification n\'a pas pu être enregistrée.</string>
+    <string name="erreur_nom_agenda_vide">Saisissez un nom.</string>
+    <string name="erreur_nom_agenda_trop_long">Le nom est trop long.</string>
+
+    <!-- Couleurs des agendas (lues par TalkBack) -->
+    <string name="couleur_bleu">Bleu</string>
+    <string name="couleur_sarcelle">Bleu canard</string>
+    <string name="couleur_vert">Vert</string>
+    <string name="couleur_olive">Olive</string>
+    <string name="couleur_jaune">Jaune</string>
+    <string name="couleur_orange">Orange</string>
+    <string name="couleur_rouge">Rouge</string>
+    <string name="couleur_rose">Rose</string>
+    <string name="couleur_violet">Violet</string>
+    <string name="couleur_indigo">Indigo</string>
+    <string name="couleur_marron">Marron</string>
+    <string name="couleur_gris">Gris</string>
+    <string name="couleur_personnalisee">Couleur personnalisée</string>
+
+    <!-- Réglages -->
+    <string name="section_apparence">Apparence</string>
+    <string name="champ_theme">Thème</string>
+    <string name="theme_systeme">Comme le téléphone</string>
+    <string name="theme_clair">Clair</string>
+    <string name="theme_sombre">Sombre</string>
+    <string name="couleurs_dynamiques">Couleurs du fond d\'écran</string>
+    <string name="couleurs_dynamiques_detail">Les couleurs de l\'app suivent votre fond d\'écran.</string>
+    <string name="section_agenda">Agenda</string>
+    <string name="agenda_nouveaux_evenements">Agenda des nouveaux événements</string>
+    <string name="reglage_non_enregistre">Le réglage n\'a pas pu être enregistré.</string>
 </resources>

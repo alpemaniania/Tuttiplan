@@ -12,10 +12,10 @@ import androidx.compose.ui.platform.LocalContext
 
 /**
  * Thème de l'app.
- * - Par défaut, suit le mode clair/sombre du téléphone.
- * - Sur Android 12+, reprend les couleurs du fond d'écran (« Material You »).
+ * - Clair ou sombre : comme le téléphone, ou choisi dans les réglages.
+ * - Sur Android 12+, reprend les couleurs du fond d'écran (« Material You »), sauf si
+ *   l'utilisateur l'a désactivé dans les réglages.
  * - Sinon, palettes Material 3 par défaut (les couleurs de la marque viendront plus tard).
- * Le choix manuel du thème dans les réglages arrive au jalon 2.
  */
 @Composable
 fun TuttiplanTheme(

@@ -86,6 +86,7 @@ dependencies {
     implementation(libs.room3.runtime)
     ksp(libs.room3.compiler)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.datastore.preferences)
 
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)

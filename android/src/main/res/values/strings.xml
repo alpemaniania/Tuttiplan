@@ -25,7 +25,6 @@
     <!-- Écrans -->
     <string name="ecran_agendas">Calendars</string>
     <string name="ecran_reglages">Settings</string>
-    <string name="bientot">Coming soon.</string>
 
     <!-- Agenda -->
     <string name="agenda_vide">Nothing planned for this period.</string>
@@ -166,4 +165,50 @@
     <string name="portee_suivantes">This and following events</string>
     <string name="portee_toute_la_serie">All events</string>
     <string name="supprimer_titre">Delete this event?</string>
+
+    <!-- Agendas -->
+    <string name="action_nouvel_agenda">New calendar</string>
+    <string name="agenda_modifier">Edit calendar</string>
+    <string name="champ_nom">Name</string>
+    <string name="champ_couleur">Color</string>
+    <string name="agenda_par_defaut_marque">Default for new events</string>
+    <string name="afficher_agenda">Show %1$s</string>
+    <string name="action_supprimer_agenda">Delete calendar</string>
+    <string name="dernier_agenda">You need at least one calendar.</string>
+    <string name="supprimer_agenda_titre">Delete %1$s?</string>
+    <string name="supprimer_agenda_vide">It has no events.</string>
+    <plurals name="supprimer_agenda_evenements">
+        <item quantity="one">Its event will also be deleted.</item>
+        <item quantity="other">Its %1$d events will also be deleted.</item>
+    </plurals>
+    <string name="agenda_ecriture_impossible">The change could not be saved.</string>
+    <string name="erreur_nom_agenda_vide">Enter a name.</string>
+    <string name="erreur_nom_agenda_trop_long">The name is too long.</string>
+
+    <!-- Couleurs des agendas (lues par TalkBack) -->
+    <string name="couleur_bleu">Blue</string>
+    <string name="couleur_sarcelle">Teal</string>
+    <string name="couleur_vert">Green</string>
+    <string name="couleur_olive">Olive</string>
+    <string name="couleur_jaune">Yellow</string>
+    <string name="couleur_orange">Orange</string>
+    <string name="couleur_rouge">Red</string>
+    <string name="couleur_rose">Pink</string>
+    <string name="couleur_violet">Purple</string>
+    <string name="couleur_indigo">Indigo</string>
+    <string name="couleur_marron">Brown</string>
+    <string name="couleur_gris">Gray</string>
+    <string name="couleur_personnalisee">Custom color</string>
+
+    <!-- Réglages -->
+    <string name="section_apparence">Appearance</string>
+    <string name="champ_theme">Theme</string>
+    <string name="theme_systeme">Same as the phone</string>
+    <string name="theme_clair">Light</string>
+    <string name="theme_sombre">Dark</string>
+    <string name="couleurs_dynamiques">Wallpaper colors</string>
+    <string name="couleurs_dynamiques_detail">The app\'s colors match your wallpaper.</string>
+    <string name="section_agenda">Calendar</string>
+    <string name="agenda_nouveaux_evenements">Calendar for new events</string>
+    <string name="reglage_non_enregistre">The setting could not be saved.</string>
 </resources>

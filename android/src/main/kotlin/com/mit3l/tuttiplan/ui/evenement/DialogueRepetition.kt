@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -21,7 +18,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,7 +42,9 @@ import com.mit3l.tuttiplan.R
 import com.mit3l.tuttiplan.core.edition.FinRepetition
 import com.mit3l.tuttiplan.core.edition.Frequence
 import com.mit3l.tuttiplan.core.edition.Repetition
+import com.mit3l.tuttiplan.ui.commun.ChampChoix
 import com.mit3l.tuttiplan.ui.commun.Libelles
+import com.mit3l.tuttiplan.ui.commun.LigneRadio
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.WeekFields
@@ -191,21 +189,6 @@ fun DialogueRepetition(
 
     if (choisirDateFin) {
         DialogueDate(dateFin, { dateFin = it; choisirDateFin = false }, { choisirDateFin = false })
-    }
-}
-
-@Composable
-private fun LigneRadio(texte: String, choisi: Boolean, choisir: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = choisi, onClick = choisir, role = Role.RadioButton)
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = choisi, onClick = null)
-        Spacer(Modifier.width(12.dp))
-        Text(texte, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

@@ -5,15 +5,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
@@ -24,7 +20,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -41,11 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.mit3l.tuttiplan.R
 import com.mit3l.tuttiplan.core.edition.Portee
 import com.mit3l.tuttiplan.core.modele.ErreurValidation
+import com.mit3l.tuttiplan.ui.commun.DialogueChoix
 import com.mit3l.tuttiplan.ui.commun.Libelles
 import java.time.Instant
 import java.time.LocalDate
@@ -54,7 +49,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.TimeZone
 
-/** Message à afficher pour une erreur du formulaire. */
+/** Message à afficher pour une erreur de saisie (événement ou agenda). */
 fun messageErreur(e: ErreurValidation): Int = when (e) {
     ErreurValidation.TITRE_VIDE -> R.string.erreur_titre_vide
     ErreurValidation.TITRE_TROP_LONG -> R.string.erreur_titre_trop_long
@@ -64,6 +59,8 @@ fun messageErreur(e: ErreurValidation): Int = when (e) {
     ErreurValidation.FIN_REPETITION_AVANT_DEBUT -> R.string.erreur_fin_repetition
     ErreurValidation.AUCUN_JOUR_DE_REPETITION -> R.string.erreur_aucun_jour
     ErreurValidation.TROP_DE_RAPPELS -> R.string.erreur_trop_de_rappels
+    ErreurValidation.NOM_CALENDRIER_VIDE -> R.string.erreur_nom_agenda_vide
+    ErreurValidation.NOM_CALENDRIER_TROP_LONG -> R.string.erreur_nom_agenda_trop_long
     // Erreurs que le formulaire ne peut pas produire : message générique.
     else -> R.string.enregistrement_impossible
 }
@@ -169,29 +166,5 @@ fun nomPortee(p: Portee): String = stringResource(
 
 /** « Cet événement / cet événement et les suivants / tous les événements ». */
 @Composable
-fun DialoguePortee(titre: String, portees: List<Portee>, choisir: (Portee) -> Unit, annuler: () -> Unit) {
-    var choix by rememberSaveable(portees) { mutableStateOf(portees.first()) }
-    AlertDialog(
-        onDismissRequest = annuler,
-        title = { Text(titre) },
-        text = {
-            Column(Modifier.selectableGroup()) {
-                portees.forEach { p ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(selected = p == choix, onClick = { choix = p }, role = Role.RadioButton)
-                            .padding(vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = p == choix, onClick = null)
-                        Spacer(Modifier.width(12.dp))
-                        Text(nomPortee(p), style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = { choisir(choix) }) { Text(stringResource(R.string.action_ok)) } },
-        dismissButton = { TextButton(onClick = annuler) { Text(stringResource(R.string.action_annuler)) } },
-    )
-}
+fun DialoguePortee(titre: String, portees: List<Portee>, choisir: (Portee) -> Unit, annuler: () -> Unit) =
+    DialogueChoix(titre, portees, portees.first(), { nomPortee(it) }, choisir, annuler)

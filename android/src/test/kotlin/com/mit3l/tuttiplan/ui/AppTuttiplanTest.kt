@@ -28,12 +28,17 @@ import com.mit3l.tuttiplan.core.modele.Moment
 import com.mit3l.tuttiplan.core.modele.Recurrence
 import com.mit3l.tuttiplan.donnees.BaseTuttiplan
 import com.mit3l.tuttiplan.donnees.DepotAgenda
+import com.mit3l.tuttiplan.donnees.DepotReglages
 import com.mit3l.tuttiplan.ui.agenda.TAG_GRILLE_HORAIRE
 import com.mit3l.tuttiplan.ui.agenda.TAG_LISTE
 import com.mit3l.tuttiplan.ui.agenda.TAG_MAINTENANT
 import com.mit3l.tuttiplan.ui.agenda.TAG_TITRE
 import com.mit3l.tuttiplan.ui.agenda.tagColonne
 import com.mit3l.tuttiplan.ui.evenement.TAG_CHAMP_TITRE
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,6 +64,7 @@ import java.util.UUID
 abstract class AppTestBase {
 
     private lateinit var base: BaseTuttiplan
+    private val porteeReglages = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     /**
      * Ferme la base après l'arrêt de l'écran (règle extérieure). Fermée plus tôt, dans un
@@ -68,6 +74,7 @@ abstract class AppTestBase {
     val fermerBase: TestRule = object : ExternalResource() {
         override fun after() {
             if (::base.isInitialized) base.close()
+            porteeReglages.cancel()
         }
     }
 
@@ -76,12 +83,15 @@ abstract class AppTestBase {
 
     protected val paris: ZoneId = ZoneId.of("Europe/Paris")
     protected lateinit var depot: DepotAgenda
+    protected lateinit var reglages: DepotReglages
     protected lateinit var perso: Calendrier
 
     @Before
     fun demarrer() {
         base = BaseTuttiplan.enMemoire(ApplicationProvider.getApplicationContext())
         depot = DepotAgenda(base)
+        // Un fichier de réglages neuf par test.
+        reglages = DepotReglages.ouvrir(ApplicationProvider.getApplicationContext(), "reglages-${UUID.randomUUID()}", porteeReglages)
         runBlocking {
             perso = depot.assurerCalendrierParDefaut("Personnel", paris)!!
             depot.enregistrer(
@@ -103,6 +113,7 @@ abstract class AppTestBase {
         }
         val conteneur = Conteneur(
             depot = depot,
+            reglages = reglages,
             horloge = Clock.fixed(Instant.parse("2027-03-10T09:00:00Z"), paris),
             fuseau = { paris },
             debutSemaine = { DayOfWeek.MONDAY },
@@ -263,7 +274,7 @@ class AppTuttiplanTest : AppTestBase() {
 
         compose.onNodeWithContentDescription("More options").performClick()
         compose.onNodeWithText("Settings").performClick()
-        compose.onNodeWithText("Coming soon.").assertIsDisplayed()
+        compose.waitUntilAtLeastOneExists(hasText("Same as the phone"), 5_000)
     }
 }
 
