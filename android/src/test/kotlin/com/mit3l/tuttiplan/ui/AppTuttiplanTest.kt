@@ -35,13 +35,14 @@ import com.mit3l.tuttiplan.ui.agenda.TAG_TITRE
 import com.mit3l.tuttiplan.ui.agenda.tagColonne
 import com.mit3l.tuttiplan.ui.evenement.TAG_CHAMP_TITRE
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -57,11 +58,23 @@ import java.util.UUID
 @OptIn(ExperimentalTestApi::class)
 abstract class AppTestBase {
 
-    @get:Rule
+    private lateinit var base: BaseTuttiplan
+
+    /**
+     * Ferme la base après l'arrêt de l'écran (règle extérieure). Fermée plus tôt, dans un
+     * @After, une lecture encore en cours (changement de semaine…) échouait : « Database is closed ».
+     */
+    @get:Rule(order = 0)
+    val fermerBase: TestRule = object : ExternalResource() {
+        override fun after() {
+            if (::base.isInitialized) base.close()
+        }
+    }
+
+    @get:Rule(order = 1)
     val compose = createComposeRule()
 
     protected val paris: ZoneId = ZoneId.of("Europe/Paris")
-    private lateinit var base: BaseTuttiplan
     protected lateinit var depot: DepotAgenda
     protected lateinit var perso: Calendrier
 
@@ -96,9 +109,6 @@ abstract class AppTestBase {
         )
         compose.setContent { AppTuttiplan(conteneur) }
     }
-
-    @After
-    fun arreter() = base.close()
 
     private fun evt(titre: String, debut: String, fin: String, rrule: String? = null) = Evenement(
         id = UUID.randomUUID(), calendrierId = perso.id, uid = "$titre@test", titre = titre,
