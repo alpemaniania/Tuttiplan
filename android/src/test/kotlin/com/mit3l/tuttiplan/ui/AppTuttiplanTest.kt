@@ -9,7 +9,8 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -39,6 +40,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,8 +80,15 @@ abstract class AppTestBase {
         }
     }
 
+    /** Règle avec accès à l'activité (demande d'autorisation des notifications). */
     @get:Rule(order = 1)
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    /** Notifications autorisées sur le téléphone simulé (modifiable par un test avant l'action). */
+    protected var notificationsAutorisees = true
+
+    /** Événement à ouvrir, comme quand on touche une notification de rappel. */
+    protected val aOuvrir = MutableStateFlow<EcranEvenement?>(null)
 
     protected val paris: ZoneId = ZoneId.of("Europe/Paris")
     protected lateinit var depot: DepotAgenda
@@ -117,8 +126,9 @@ abstract class AppTestBase {
             horloge = Clock.fixed(Instant.parse("2027-03-10T09:00:00Z"), paris),
             fuseau = { paris },
             debutSemaine = { DayOfWeek.MONDAY },
+            notificationsAutorisees = { notificationsAutorisees },
         )
-        compose.setContent { AppTuttiplan(conteneur) }
+        compose.setContent { AppTuttiplan(conteneur, aOuvrir) }
     }
 
     private fun evt(titre: String, debut: String, fin: String, rrule: String? = null) = Evenement(

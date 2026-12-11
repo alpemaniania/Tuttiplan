@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
@@ -17,8 +18,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.IOException
+import java.time.Instant
 import java.util.UUID
 
 /** Clair ou sombre. */
@@ -30,12 +33,17 @@ enum class Theme { SYSTEME, CLAIR, SOMBRE }
  * @property couleursDynamiques couleurs tirées du fond d'écran (Android 12 et plus).
  * @property agendaParDefaut agenda proposé pour un nouvel événement (null = le premier).
  * @property agendasMasques agendas dont les événements ne sont pas affichés.
+ * @property notificationsDemandees l'autorisation d'afficher des notifications a déjà été demandée
+ *   (on ne la redemande pas d'office, un bandeau propose de l'activer).
+ * @property bandeauNotificationsMasque l'utilisateur a fermé ce bandeau.
  */
 data class Reglages(
     val theme: Theme = Theme.SYSTEME,
     val couleursDynamiques: Boolean = true,
     val agendaParDefaut: UUID? = null,
     val agendasMasques: Set<UUID> = emptySet(),
+    val notificationsDemandees: Boolean = false,
+    val bandeauNotificationsMasque: Boolean = false,
 )
 
 /**
@@ -58,6 +66,8 @@ class DepotReglages(private val store: DataStore<Preferences>) {
                 couleursDynamiques = p[COULEURS_DYNAMIQUES] ?: true,
                 agendaParDefaut = p[AGENDA_PAR_DEFAUT]?.let(::uuidOuNull),
                 agendasMasques = p[AGENDAS_MASQUES].orEmpty().mapNotNull(::uuidOuNull).toSet(),
+                notificationsDemandees = p[NOTIFICATIONS_DEMANDEES] ?: false,
+                bandeauNotificationsMasque = p[BANDEAU_NOTIFICATIONS_MASQUE] ?: false,
             )
         }
 
@@ -89,6 +99,26 @@ class DepotReglages(private val store: DataStore<Preferences>) {
         }
     }
 
+    suspend fun noterNotificationsDemandees() {
+        store.edit { it[NOTIFICATIONS_DEMANDEES] = true }
+    }
+
+    suspend fun masquerBandeauNotifications() {
+        store.edit { it[BANDEAU_NOTIFICATIONS_MASQUE] = true }
+    }
+
+    /** Instant jusqu'où les rappels ont été traités (voir `Rappels.planifier`), null au premier lancement. */
+    suspend fun repereRappels(): Instant? = reglagesBruts().let { p -> p[REPERE_RAPPELS]?.let(Instant::ofEpochMilli) }
+
+    suspend fun noterRepereRappels(repere: Instant) {
+        store.edit { it[REPERE_RAPPELS] = repere.toEpochMilli() }
+    }
+
+    private suspend fun reglagesBruts(): Preferences = runCatching { store.data.first() }.getOrElse {
+        if (it !is IOException) throw it
+        emptyPreferences()
+    }
+
     private fun uuidOuNull(texte: String): UUID? = runCatching { UUID.fromString(texte) }.getOrNull()
 
     companion object {
@@ -99,6 +129,9 @@ class DepotReglages(private val store: DataStore<Preferences>) {
         private val COULEURS_DYNAMIQUES = booleanPreferencesKey("couleurs_dynamiques")
         private val AGENDA_PAR_DEFAUT = stringPreferencesKey("agenda_par_defaut")
         private val AGENDAS_MASQUES = stringSetPreferencesKey("agendas_masques")
+        private val NOTIFICATIONS_DEMANDEES = booleanPreferencesKey("notifications_demandees")
+        private val BANDEAU_NOTIFICATIONS_MASQUE = booleanPreferencesKey("bandeau_notifications_masque")
+        private val REPERE_RAPPELS = longPreferencesKey("repere_rappels")
 
         /**
          * À n'ouvrir qu'une fois par fichier dans toute l'app (règle de DataStore).

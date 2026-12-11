@@ -148,4 +148,79 @@ class RappelsTest {
             assertEquals(emptyList<String>(), programmer(emptyList(), "2027-03-01T00:00", "2027-03-15T00:00"))
         }
     }
+
+    @Nested
+    inner class Planifier {
+
+        /** Dentiste mercredi 10 mars 2027 à 14 h, rappels 30 min et 1 jour avant. */
+        private val dentiste = evt(
+            h("2027-03-10T14:00"), h("2027-03-10T14:30"), setOf(minutes(30), Rappel(Duration.ofDays(1))),
+            titre = "Dentiste", uid = "dentiste",
+        )
+
+        private fun plan(repere: String?, maintenant: String, evenements: List<Evenement> = listOf(dentiste)) =
+            Rappels.planifier(evenements, repere?.let(::aParis), aParis(maintenant), paris)
+
+        private fun PlanRappels.notifies() = aNotifier.map { "${LocalDateTime.ofInstant(it.quand, paris)} ${it.occurrence.evenement.titre}" }
+
+        @Test
+        fun `premier lancement - rien a rattraper, reveil au prochain rappel`() {
+            val p = plan(null, "2027-03-09T10:00")
+            assertEquals(emptyList<String>(), p.notifies())
+            assertEquals(aParis("2027-03-09T14:00"), p.prochainReveil)
+            assertEquals(aParis("2027-03-09T10:00:01"), p.repere)
+        }
+
+        @Test
+        fun `l'alarme sonne - le rappel est notifie, puis reveil au suivant`() {
+            val p = plan("2027-03-09T10:00:01", "2027-03-09T14:00")
+            assertEquals(listOf("2027-03-09T14:00 Dentiste"), p.notifies())
+            assertEquals(aParis("2027-03-10T13:30"), p.prochainReveil)
+            // Passage suivant juste après : rien n'est notifié deux fois.
+            assertEquals(emptyList<String>(), plan(LocalDateTime.ofInstant(p.repere, paris).toString(), "2027-03-09T14:00:30").notifies())
+        }
+
+        @Test
+        fun `alarme en retard ou telephone eteint - rappels manques rattrapes`() {
+            // Éteint de 13 h à 14 h 05 le 10 mars : le rappel de 13 h 30 arrive au redémarrage.
+            assertEquals(listOf("2027-03-10T13:30 Dentiste"), plan("2027-03-10T13:00", "2027-03-10T14:05").notifies())
+        }
+
+        @Test
+        fun `evenement deja fini - pas de rappel en retard`() {
+            assertEquals(emptyList<String>(), plan("2027-03-10T13:00", "2027-03-10T15:00").notifies())
+        }
+
+        @Test
+        fun `rattrapage limite a 24 h`() {
+            val semaineProchaine = evt(
+                h("2027-03-20T10:00"), h("2027-03-20T11:00"), setOf(Rappel(Duration.ofDays(10))), titre = "Concert", uid = "concert",
+            )
+            // Éteint du 1er au 12 mars : le rappel du 10 mars (10 jours avant) a plus de 24 h, il est perdu.
+            assertEquals(emptyList<String>(), plan("2027-03-01T00:00", "2027-03-12T09:00", listOf(semaineProchaine)).notifies())
+            // Éteint du 1er au 10 mars 11 h : il a une heure de retard, il arrive.
+            assertEquals(listOf("2027-03-10T10:00 Concert"), plan("2027-03-01T00:00", "2027-03-10T11:00", listOf(semaineProchaine)).notifies())
+        }
+
+        @Test
+        fun `l'heure du telephone recule - rien n'est notifie deux fois`() {
+            val p = plan("2027-03-09T14:30", "2027-03-09T13:00")
+            assertEquals(emptyList<String>(), p.notifies())
+            assertEquals(aParis("2027-03-09T14:30"), p.repere)
+        }
+
+        @Test
+        fun `aucun rappel a venir - reveil dans une semaine pour recalculer`() {
+            val p = plan("2027-03-11T00:00", "2027-03-11T00:00")
+            assertEquals(aParis("2027-03-18T00:00"), p.prochainReveil)
+        }
+
+        @Test
+        fun `periode utile - couvre le rattrapage et le rappel le plus lointain`() {
+            val maintenant = aParis("2027-03-10T12:00")
+            val periode = Rappels.periodeUtile(maintenant)
+            assertEquals(maintenant.minus(Rappels.RATTRAPAGE_MAX), periode.debut)
+            assertEquals(maintenant.plus(Rappels.HORIZON).plus(Rappel.AVANT_MAX).plus(Duration.ofDays(1)), periode.fin)
+        }
+    }
 }

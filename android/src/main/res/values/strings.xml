@@ -211,4 +211,10 @@
     <string name="section_agenda">Calendar</string>
     <string name="agenda_nouveaux_evenements">Calendar for new events</string>
     <string name="reglage_non_enregistre">The setting could not be saved.</string>
+
+    <!-- Rappels -->
+    <string name="canal_rappels">Reminders</string>
+    <string name="canal_rappels_description">Notifications before your events.</string>
+    <string name="notifications_coupees">Notifications are off: reminders won\'t show.</string>
+    <string name="action_activer">Turn on</string>
 </resources>

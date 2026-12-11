@@ -2,7 +2,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Aucune permission pour l'instant : chacune sera ajoutée avec la fonctionnalité qui en a besoin. -->
+    <!-- Chaque permission arrive avec la fonctionnalité qui en a besoin. -->
+
+    <!-- Rappels : afficher une notification (demandé au premier rappel, Android 13+). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!--
+      Rappels à l'heure exacte, même téléphone en veille. USE_EXACT_ALARM est réservée aux
+      agendas et réveils et accordée à l'installation (Android 13+). Android 12 utilise
+      SCHEDULE_EXACT_ALARM, accordée par défaut.
+    -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <!-- Reprogrammer les rappels après un redémarrage du téléphone (Android efface les alarmes). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!--
       Sauvegarde : aucune copie dans le cloud de Google (docs/PRIVACY.md).
       Android 8 à 11 : allowBackup="false" coupe tout. Android 12+ : règles détaillées dans
@@ -26,5 +40,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Alarme du prochain rappel : envoyée par l'app elle-même uniquement. -->
+        <receiver
+            android:name=".rappels.RecepteurReveil"
+            android:exported="false" />
+
+        <!-- Redémarrage, mise à jour, changement d'heure ou de fuseau : rappels reprogrammés. -->
+        <receiver
+            android:name=".rappels.RecepteurSysteme"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

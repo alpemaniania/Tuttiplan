@@ -1,5 +1,7 @@
 package com.mit3l.tuttiplan.ui.agenda
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,8 +15,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,16 +26,20 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -42,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.mit3l.tuttiplan.R
@@ -53,6 +62,7 @@ import com.mit3l.tuttiplan.ui.commun.Libelles
 import kotlin.math.abs
 
 const val TAG_TITRE = "titre-agenda"
+const val TAG_BANDEAU_NOTIFICATIONS = "bandeau-notifications"
 
 /**
  * Écran d'accueil : l'agenda, dans la vue choisie.
@@ -92,6 +102,7 @@ fun EcranAgendaUi(viewModel: AgendaViewModel, ouvrir: (NavKey) -> Unit) {
                 }
             }
             if (etat.chargement) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (etat.proposerNotifications) BandeauNotifications(viewModel)
             Box(Modifier.fillMaxSize().balayage(viewModel::precedent, viewModel::suivant)) {
                 when {
                     etat.erreur -> Message(stringResource(R.string.agenda_erreur))
@@ -106,6 +117,39 @@ fun EcranAgendaUi(viewModel: AgendaViewModel, ouvrir: (NavKey) -> Unit) {
                         creer = { jour, heure -> ouvrir(EcranNouvelEvenement(jour.toString(), heure.toString())) },
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * « Les rappels ne s'affichent pas » quand les notifications sont coupées, avec un bouton vers
+ * les réglages d'Android. Vérifié à chaque retour sur l'écran.
+ */
+@Composable
+private fun BandeauNotifications(viewModel: AgendaViewModel) {
+    var autorisees by remember { mutableStateOf(true) }
+    LifecycleResumeEffect(Unit) {
+        autorisees = viewModel.notificationsAutorisees()
+        onPauseOrDispose {}
+    }
+    if (autorisees) return
+    val contexte = LocalContext.current
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth().testTag(TAG_BANDEAU_NOTIFICATIONS)) {
+        Row(Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Notifications, contentDescription = null)
+            Text(
+                stringResource(R.string.notifications_coupees),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+            )
+            TextButton(onClick = {
+                contexte.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, contexte.packageName),
+                )
+            }) { Text(stringResource(R.string.action_activer)) }
+            IconButton(onClick = viewModel::masquerBandeauNotifications) {
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_fermer))
             }
         }
     }

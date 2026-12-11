@@ -78,7 +78,8 @@ Il n'existe donc qu'**une seule implémentation** des règles de récurrence : p
 | Navigation Android | Navigation 3 | La pile d'écrans est une simple liste, restaurée si Android arrête l'app |
 | Dépendances Android | Conteneur « fait main » (`Conteneur`) | Pas de bibliothèque d'injection : tout est créé à un seul endroit, remplaçable dans les tests |
 | Tests Android | Robolectric + tests d'écran Compose | Base et écrans testés sur l'ordinateur et dans la CI, sans émulateur |
-| Tâches de fond Android | WorkManager | Synchro et rappels, même après un redémarrage |
+| Tâches de fond Android | WorkManager | Synchro, même après un redémarrage |
+| Rappels Android | AlarmManager (alarme exacte, permission `USE_EXACT_ALARM`) | Notification à la minute près, même téléphone en veille ; WorkManager ne garantit pas l'heure |
 | Serveur | Ktor | Léger, en Kotlin |
 | Accès base serveur | Exposed + Flyway | Requêtes en Kotlin + migrations versionnées |
 | Base serveur | PostgreSQL | Fiable, bien outillé pour les sauvegardes |
@@ -141,7 +142,10 @@ Toutes les entités ont un identifiant **UUID** créé par l'appareil. Une créa
 **Rappels :**
 - un rappel est un délai avant le début de chaque occurrence (bloc `VALARM` des fichiers ICS) ;
 - proposé par défaut à la création : 30 min avant, ou 9 h la veille pour une journée entière ;
-- l'app ne programme que les notifications des prochaines heures et recommence régulièrement : une série sans fin ne crée jamais des milliers d'alarmes.
+- sur Android, une seule alarme est programmée : celle du prochain rappel. Quand elle sonne, l'app affiche ce qui est échu et programme la suivante (au plus tard une semaine après, pour recalculer). Une série sans fin ne crée donc jamais des milliers d'alarmes ;
+- l'alarme est reprogrammée après un redémarrage du téléphone, une mise à jour de l'app, un changement d'heure ou de fuseau, et à chaque événement modifié ;
+- un rappel manqué (téléphone éteint) est affiché au redémarrage s'il date de moins de 24 h et que l'événement n'est pas fini ;
+- l'autorisation d'afficher des notifications est demandée au premier événement enregistré avec un rappel, une seule fois ; ensuite, un bandeau dans l'agenda propose de l'activer.
 
 ### 5.3 Récurrence (norme RFC 5545)
 
@@ -315,3 +319,4 @@ Des règles dans `core`, calculées **sur l'appareil**, à partir des agendas af
 1. Google sur Android : **par l'agenda système d'Android** (§4).
 2. Framework web : **SvelteKit** (§3).
 3. Conseil « trajet serré » : **simple marge réglable**, sans service tiers. Calcul de trajet auto-hébergé envisagé plus tard (§8).
+4. Rappels Android (11/12/2026) : **alarme exacte avec `USE_EXACT_ALARM`** (accordée aux agendas, à déclarer dans la console Play) ; autorisation des notifications **demandée au premier rappel** (§5.2).

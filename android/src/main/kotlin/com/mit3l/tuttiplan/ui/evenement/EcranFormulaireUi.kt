@@ -1,5 +1,9 @@
 package com.mit3l.tuttiplan.ui.evenement
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -93,7 +97,18 @@ fun EcranFormulaireUi(viewModel: FormulaireViewModel, fermer: () -> Unit, termin
     val pret = etat as? EtatFormulaire.Pret
     var confirmerAbandon by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(pret?.termine) { if (pret?.termine == true) termine() }
+    // Enregistré : on quitte, après la demande d'autorisation des notifications s'il le faut
+    // (quelle que soit la réponse).
+    val demande = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { termine() }
+    LaunchedEffect(pret?.termine) {
+        if (pret?.termine == true) {
+            if (pret.demanderNotifications && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                demande.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                termine()
+            }
+        }
+    }
     val quitter: () -> Unit = {
         if (pret?.modifie == true) {
             confirmerAbandon = true

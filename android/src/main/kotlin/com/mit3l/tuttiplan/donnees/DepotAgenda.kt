@@ -74,6 +74,9 @@ class DepotAgenda(private val base: BaseTuttiplan) {
             .map { lignes -> Occurrences.calculer(lignes.mapNotNull(::evenementOuNull), periode, fuseauAffichage) }
             .flowOn(Dispatchers.Default)
 
+    /** Émet à chaque création, modification ou suppression d'événement (et une fois au départ). */
+    fun changementsEvenements(): Flow<Unit> = base.invalidationTracker.createFlow("evenement").map { }
+
     /** Événements utiles pour [periode] (séries comprises), sans mise à jour automatique. */
     suspend fun evenementsPour(periode: Periode): List<Evenement> =
         evenements.periode(
