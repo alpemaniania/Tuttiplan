@@ -3,7 +3,6 @@ package com.mit3l.tuttiplan.ui.agenda
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,6 +46,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -78,7 +82,8 @@ fun EcranAgendaUi(viewModel: AgendaViewModel, ouvrir: (NavKey) -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(libelles.plage(etat.plage), modifier = Modifier.testTag(TAG_TITRE), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                // La période est affichée entre les flèches, où elle a la place de passer sur deux lignes.
+                title = {},
                 actions = {
                     TextButton(onClick = viewModel::revenirAujourdhui) { Text(stringResource(R.string.action_aujourdhui)) }
                     MenuVues(etat.plage.vue, viewModel::choisirVue)
@@ -93,10 +98,25 @@ fun EcranAgendaUi(viewModel: AgendaViewModel, ouvrir: (NavKey) -> Unit) {
         },
     ) { marges ->
         Column(Modifier.fillMaxSize().padding(marges)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = viewModel::precedent) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.action_precedent))
                 }
+                Text(
+                    libelles.plage(etat.plage),
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag(TAG_TITRE)
+                        // Titre de l'écran pour TalkBack, relu à chaque changement de période.
+                        .semantics {
+                            heading()
+                            liveRegion = LiveRegionMode.Polite
+                        },
+                )
                 IconButton(onClick = viewModel::suivant) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.action_suivant))
                 }
