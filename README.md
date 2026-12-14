@@ -46,6 +46,7 @@ n'existe encore.
 |---|---|
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, flux de synchronisation, modèle de données |
 | [ROADMAP.md](docs/ROADMAP.md) | MVP et jalons, chacun livrable et testable |
+| [INSTALLER-ANDROID.md](docs/INSTALLER-ANDROID.md) | Installer l'app sur un téléphone Android, pas à pas |
 | [PRIVACY.md](docs/PRIVACY.md) | Données traitées, raisons, emplacement, suppression |
 | [INFRA.md](docs/INFRA.md) | Infrastructure de test : réseau, machines, sauvegardes, reconstruction |
 
