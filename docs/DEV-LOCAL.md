@@ -78,6 +78,12 @@ Puis ouvrir http://localhost:5173.
 Ouvrir le dossier du dépôt dans Android Studio, choisir la variante `fossDebug` et lancer sur
 un émulateur. Depuis l'émulateur, le PC s'appelle `10.0.2.2` (et non `localhost`).
 
+**Clé de test.** Les APK de test sont signés avec `~/.android/debug.keystore`. Si ce fichier n'existe pas, Gradle en crée une clé au hasard. Un APK compilé sur ton PC ne peut alors pas remplacer celui de la CI sur un téléphone, ni l'inverse, sans désinstaller (ce qui efface les événements).
+
+La CI utilise une clé fixe, rangée dans le secret GitHub `ANDROID_DEBUG_KEYSTORE` (en base64). Un secret GitHub ne se relit pas : pour partager cette clé, copie le fichier `~/.android/debug.keystore` du mainteneur. Mots de passe : ceux d'Android par défaut (`android`, alias `androiddebugkey`).
+
+Cette clé sert uniquement aux tests. La clé de publication sur le Play Store sera différente.
+
 ## Arrêter, remettre à zéro
 
 ```sh
