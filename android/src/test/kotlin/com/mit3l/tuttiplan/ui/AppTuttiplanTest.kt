@@ -94,6 +94,7 @@ abstract class AppTestBase {
     protected lateinit var depot: DepotAgenda
     protected lateinit var reglages: DepotReglages
     protected lateinit var perso: Calendrier
+    protected lateinit var conteneur: Conteneur
 
     @Before
     fun demarrer() {
@@ -120,7 +121,7 @@ abstract class AppTestBase {
                 ),
             )
         }
-        val conteneur = Conteneur(
+        conteneur = Conteneur(
             depot = depot,
             reglages = reglages,
             horloge = Clock.fixed(Instant.parse("2027-03-10T09:00:00Z"), paris),

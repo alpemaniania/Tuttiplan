@@ -1,5 +1,6 @@
 package com.mit3l.tuttiplan.ui
 
+import android.os.Looper
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -12,9 +13,14 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.mit3l.tuttiplan.ui.evenement.TAG_CHAMP_LIEU
 import com.mit3l.tuttiplan.ui.evenement.TAG_CHAMP_TITRE
+import com.mit3l.tuttiplan.ui.evenement.EtatFormulaire
+import com.mit3l.tuttiplan.ui.evenement.FormulaireViewModel
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** Créer, modifier et supprimer des événements depuis l'app (mercredi 10 mars 2027, 10 h). */
@@ -46,6 +52,16 @@ class FormulaireTest : AppTestBase() {
         compose.onNodeWithText("Save").performClick()
     }
 
+    /** ViewModel créé hors de l'écran : on fait avancer nous-mêmes le fil principal d'Android. */
+    private fun attendreQue(condition: () -> Boolean) {
+        repeat(500) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (condition()) return
+            Thread.sleep(10)
+        }
+        throw AssertionError("condition jamais remplie")
+    }
+
     private fun absent(titre: String) = compose.onAllNodes(bloc(titre)).fetchSemanticsNodes().isEmpty()
 
     @Test
@@ -58,6 +74,22 @@ class FormulaireTest : AppTestBase() {
         val description = compose.onNode(bloc("Piscine")).fetchSemanticsNode()
             .config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].single()
         assertTrue(description, description.contains("11:00") && description.contains("Auxerre"))
+    }
+
+    @Test
+    fun `enregistrer deux fois de suite - un seul evenement cree`() {
+        attendre("Dentiste")
+        val avant = runBlocking { depot.nombreEvenements(perso.id) }
+        val vm = FormulaireViewModel(conteneur, EcranNouvelEvenement("2027-03-11", "14:00"))
+        attendreQue { vm.etat.value is EtatFormulaire.Pret }
+        vm.modifier { it.copy(titre = "Double appui") }
+        vm.enregistrer()
+        vm.enregistrer() // double appui
+        attendreQue { (vm.etat.value as EtatFormulaire.Pret).termine }
+        vm.enregistrer() // appui pendant la fermeture de l'écran
+        repeat(20) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(10) }
+        assertEquals("événements enregistrés", avant + 1, runBlocking { depot.nombreEvenements(perso.id) })
+        assertTrue("le bouton reste grisé", (vm.etat.value as EtatFormulaire.Pret).enCours)
     }
 
     @Test

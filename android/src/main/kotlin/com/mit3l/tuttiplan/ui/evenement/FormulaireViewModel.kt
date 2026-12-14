@@ -109,7 +109,9 @@ class FormulaireViewModel(private val conteneur: Conteneur, private val cle: Nav
     /** « Enregistrer » : erreurs affichées, ou question pour une série, ou enregistrement direct. */
     fun enregistrer() {
         val pret = _etat.value as? EtatFormulaire.Pret ?: return
-        if (pret.enCours) return
+        // Déjà enregistré : un 2e appui (double appui, ou pendant la fermeture de l'écran)
+        // créerait l'événement une seconde fois.
+        if (pret.enCours || pret.termine) return
         if (pret.brouillon.erreurs().isNotEmpty()) {
             majPret { it.copy(montrerErreurs = true) }
             return
@@ -127,6 +129,7 @@ class FormulaireViewModel(private val conteneur: Conteneur, private val cle: Nav
 
     private fun executer(portee: Portee?) {
         val pret = _etat.value as? EtatFormulaire.Pret ?: return
+        if (pret.enCours || pret.termine) return
         majPret { it.copy(enCours = true, echec = false) }
         viewModelScope.launch {
             runCatching {
@@ -134,7 +137,8 @@ class FormulaireViewModel(private val conteneur: Conteneur, private val cle: Nav
                 conteneur.depot.enregistrer(aEcrire)
                 demanderNotifications(pret.brouillon)
             }
-                .onSuccess { demander -> majPret { it.copy(enCours = false, termine = true, demanderNotifications = demander) } }
+                // enCours reste vrai : le bouton « Enregistrer » reste grisé pendant la fermeture de l'écran.
+                .onSuccess { demander -> majPret { it.copy(termine = true, demanderNotifications = demander) } }
                 .onFailure { e ->
                     Log.e(TAG, "Enregistrement impossible", e)
                     majPret { it.copy(enCours = false, echec = true) }
