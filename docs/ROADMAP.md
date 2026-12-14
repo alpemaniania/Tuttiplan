@@ -72,7 +72,7 @@ Chaque fonctionnalité est développée sur une branche `feat/…` ou `fix/…`,
 - Rappels par notification.
 
 **Comment tester :**
-- installer l'APK de la CI ;
+- installer l'APK de la CI ([pas à pas](INSTALLER-ANDROID.md)) ;
 - créer une répétition « tous les mardis » ;
 - passer en mode avion : tout fonctionne ;
 - passer le téléphone en anglais : l'app suit ;
