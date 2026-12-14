@@ -50,13 +50,13 @@ Choisis l'une de ces méthodes :
   - Si tu as refusé, un bandeau **Activer** s'affiche en haut de l'agenda : il ouvre directement le bon réglage.
 - **Tes données** restent sur le téléphone : il n'y a ni compte ni sauvegarde en ligne pour l'instant. **Désinstaller l'app efface tous tes événements.**
 
-## 5. Mettre à jour (important)
+## 5. Mettre à jour
 
-Pour l'instant, **une mise à jour oblige à désinstaller l'ancienne version, et donc à perdre ses événements.**
+Télécharge le nouvel APK comme à l'étape 1, puis installe-le par-dessus l'ancien (étape 3) : **tes événements sont conservés**.
 
-En effet, Android n'accepte une mise à jour que si elle est « signée » avec la même clé que la version installée. Or, la CI crée une nouvelle clé de test à chaque fois. Le symptôme est le message *« Application non installée : le package est en conflit avec un package existant »*.
+Android n'accepte une mise à jour que si elle est « signée » avec la même clé que la version installée. La CI signe donc tous ses APK avec la même clé de test, gardée dans les GitHub Secrets.
 
-C'est une limite connue, qui sera corrigée bientôt : la CI gardera une clé de test fixe, rangée dans les GitHub Secrets. D'ici là, installe une version pour l'essayer, pas pour y noter des rendez-vous importants.
+**Le message « Application non installée : le package est en conflit avec un package existant »** veut dire que la version installée a été signée avec une autre clé. C'est le cas des APK fabriqués avant le 14/12/2026, ou de ceux compilés sur un autre ordinateur. Il faut alors désinstaller l'ancienne version, ce qui **efface ses événements**, puis installer la nouvelle.
 
 Pour désinstaller : appui long sur l'icône Tuttiplan, puis **Désinstaller** (ou **Infos sur l'appli**, puis **Désinstaller**).
 

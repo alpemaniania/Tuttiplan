@@ -30,6 +30,20 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # Clé de test fixe : chaque APK de la CI peut remplacer le précédent sur le téléphone sans
+      # désinstaller (Android exige la même clé). Sans elle, Gradle en crée une jetable à chaque fois.
+      # Clé gardée dans les GitHub Secrets, jamais dans le dépôt ; absente pour les forks.
+      - name: Clé de test des APK
+        env:
+          CLE_DE_TEST: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          if [ -n "$CLE_DE_TEST" ]; then
+            mkdir -p ~/.android
+            printf '%s' "$CLE_DE_TEST" | base64 -d > ~/.android/debug.keystore
+          else
+            echo "::notice::Pas de clé de test (fork) : APK signés avec une clé jetable."
+          fi
+
       # Cache Gradle + vérification que le wrapper (gradle-wrapper.jar) est authentique.
       - uses: gradle/actions/setup-gradle@v6
 
