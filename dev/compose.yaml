@@ -10,7 +10,7 @@ name: tuttiplan-dev
 services:
   # Base de données : une seule instance PostgreSQL, deux bases (tuttiplan + zitadel).
   postgres:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?à définir dans .env}
