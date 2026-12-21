@@ -30,7 +30,7 @@ services:
 
   # Fournisseur d'identité (connexion, comptes, Google/Apple/passkeys...).
   zitadel-api:
-    image: ghcr.io/zitadel/zitadel:v4.22.0
+    image: ghcr.io/zitadel/zitadel:v4.22.1
     restart: unless-stopped
     user: "0"
     command: start-from-init --masterkeyFromEnv
@@ -70,7 +70,7 @@ services:
 
   # Écran de connexion de Zitadel (application séparée depuis Zitadel v4).
   zitadel-login:
-    image: ghcr.io/zitadel/zitadel-login:v4.22.0
+    image: ghcr.io/zitadel/zitadel-login:v4.22.1
     restart: unless-stopped
     user: "0"
     environment:
@@ -125,7 +125,7 @@ services:
   # Fausse boîte mail : capture tous les e-mails envoyés en dev (rien ne part vraiment).
   # Interface web : http://localhost:8025 — serveur SMTP : localhost:1025
   mailpit:
-    image: axllent/mailpit:v1.34.1
+    image: axllent/mailpit:v1.35.1
     restart: unless-stopped
     ports:
       - "127.0.0.1:8025:8025"
@@ -135,7 +135,7 @@ services:
   # Lancement : ajouter « --profile serveur » à la commande docker compose.
   serveur:
     profiles: [serveur]
-    image: gradle:9.9.3-jdk21
+    image: gradle:9.9.4-jdk21
     working_dir: /projet
     command: gradle --no-daemon -PsansAndroid :server:run
     environment:
